@@ -21,6 +21,8 @@ import {
 } from "@mui/material";
 import ReactJson from "react-json-view";
 import Editor from "@monaco-editor/react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const darkTheme = createTheme({
   palette: {
@@ -38,6 +40,7 @@ function App() {
   const [copySuccess, setCopySuccess] = useState(false);
   const [tab, setTab] = useState(0);
   const [parsedJson, setParsedJson] = useState(null);
+  const [markdownText, setMarkdownText] = useState("");
 
   // Base64 states
   const [base64Input, setBase64Input] = useState("");
@@ -248,6 +251,7 @@ function App() {
             <Tab label="Convert to Base64" />
             <Tab label="Decode from Base64" />
             <Tab label="MD5 Hash" />
+            <Tab label="Markdown Preview" /> {/* New Tab */}
           </Tabs>
 
           {/* JSON Raw View */}
@@ -437,6 +441,82 @@ function App() {
                   </Box>
                 </>
               )}
+            </Box>
+          )}
+          {tab === 5 && (
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                // flexDirection: { xs: "column", md: "row" },
+                flexDirection: "column",
+              }}
+            >
+              <Box sx={{ flex: 1 }}>
+                <TextField
+                  label="Markdown Input"
+                  multiline
+                  fullWidth
+                  minRows={5}
+                  value={markdownText}
+                  onChange={(e) => setMarkdownText(e.target.value)}
+                  variant="outlined"
+                  maxRows={15}
+                />
+              </Box>
+              <Box
+                sx={{
+                  flex: 1,
+                  p: 2,
+                  border: "1px solid #555",
+                  borderRadius: 2,
+                  bgcolor: "#1e1e1e",
+                  color: "#fff",
+                  overflowY: "auto",
+                  minHeight: 300,
+                }}
+              >
+                <Typography variant="h6" gutterBottom>
+                  Preview
+                </Typography>
+                <Box
+                  sx={{
+                    flex: 1,
+                    p: 2,
+                    border: "1px solid #555",
+                    borderRadius: 2,
+                    bgcolor: "#1e1e1e",
+                    color: "#fff",
+                    overflowY: "auto",
+                    minHeight: 300,
+                    "& table": {
+                      width: "100%",
+                      borderCollapse: "collapse",
+                    },
+                    "& th, & td": {
+                      border: "1px solid #888",
+                      padding: "8px",
+                      textAlign: "left",
+                    },
+                    "& th": {
+                      backgroundColor: "#333",
+                    },
+                    "& tr:nth-of-type(odd)": {
+                      backgroundColor: "#2a2a2a",
+                    },
+                    "& tr:nth-of-type(even)": {
+                      backgroundColor: "#1f1f1f",
+                    },
+                    "& tr:hover": {
+                      backgroundColor: "#444",
+                    },
+                  }}
+                >
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                    {markdownText}
+                  </ReactMarkdown>
+                </Box>
+              </Box>
             </Box>
           )}
 
