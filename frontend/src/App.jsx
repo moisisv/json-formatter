@@ -239,7 +239,7 @@ function App() {
         </Drawer>
 
         {/* Main Content */}
-        <Container maxWidth="md" sx={{ mt: 6 }}>
+        <Container sx={{ mt: 6, width: "100%", px: { xs: 2, sm: 4, md: 6 } }}>
           <Typography variant="h4" gutterBottom>
             JSON & Base64 Toolkit
           </Typography>
