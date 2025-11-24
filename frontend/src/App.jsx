@@ -32,6 +32,15 @@ const darkTheme = createTheme({
 
 const LOCAL_STORAGE_KEY = "json_history";
 
+const copy2clipboard = async (text = "") => {
+  // dispatch(saveZeroPixelConfig(params));
+  if ("clipboard" in navigator) {
+    return await navigator.clipboard.writeText(text);
+  } else {
+    return document.execCommand("copy", true, text);
+  }
+};
+
 function App() {
   const [jsonText, setJsonText] = useState("");
   const [error, setError] = useState("");
@@ -216,6 +225,7 @@ function App() {
 
   const handleGetCurrentTimestamp = () => {
     const now = Date.now();
+    copy2clipboard(now)
     setCurrentTimestamp(now);
     setTimestampInput(now.toString());
     const date = new Date(now);
