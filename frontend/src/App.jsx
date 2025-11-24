@@ -49,6 +49,12 @@ function App() {
   const [md5Input, setMd5Input] = useState("");
   const [md5Output, setMd5Output] = useState("");
 
+  // Timestamp states
+  const [timestampInput, setTimestampInput] = useState("");
+  const [timestampLocalTime, setTimestampLocalTime] = useState("");
+  const [timestampUtcTime, setTimestampUtcTime] = useState("");
+  const [currentTimestamp, setCurrentTimestamp] = useState(Date.now());
+
   useEffect(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (saved) {
@@ -186,6 +192,37 @@ function App() {
     }
   };
 
+  // Timestamp handlers
+  const handleConvertTimestamp = () => {
+    try {
+      let timestamp = parseInt(timestampInput);
+      if (isNaN(timestamp)) {
+        setTimestampLocalTime("Invalid timestamp");
+        setTimestampUtcTime("Invalid timestamp");
+        return;
+      }
+      // If timestamp is less than 10 billion, it's likely in seconds, convert to milliseconds
+      if (timestamp < 10000000000) {
+        timestamp = timestamp * 1000;
+      }
+      const date = new Date(timestamp);
+      setTimestampLocalTime(date.toLocaleString());
+      setTimestampUtcTime(date.toUTCString());
+    } catch {
+      setTimestampLocalTime("Error converting timestamp");
+      setTimestampUtcTime("Error converting timestamp");
+    }
+  };
+
+  const handleGetCurrentTimestamp = () => {
+    const now = Date.now();
+    setCurrentTimestamp(now);
+    setTimestampInput(now.toString());
+    const date = new Date(now);
+    setTimestampLocalTime(date.toLocaleString());
+    setTimestampUtcTime(date.toUTCString());
+  };
+
   return (
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
@@ -251,7 +288,8 @@ function App() {
             <Tab label="Convert to Base64" />
             <Tab label="Decode from Base64" />
             <Tab label="MD5 Hash" />
-            <Tab label="Markdown Preview" /> {/* New Tab */}
+            <Tab label="Markdown Preview" />
+            <Tab label="Timestamp Converter" /> {/* New Tab */}
           </Tabs>
 
           {/* JSON Raw View */}
@@ -517,6 +555,69 @@ function App() {
                   </ReactMarkdown>
                 </Box>
               </Box>
+            </Box>
+          )}
+
+          {/* Timestamp Converter */}
+          {tab === 6 && (
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                Current Timestamp
+              </Typography>
+              <Box display="flex" gap={2} mb={4}>
+                <TextField
+                  label="Current Timestamp (ms)"
+                  fullWidth
+                  value={currentTimestamp}
+                  InputProps={{ readOnly: true }}
+                  variant="outlined"
+                />
+                <Button
+                  variant="contained"
+                  onClick={handleGetCurrentTimestamp}
+                  sx={{ minWidth: 200 }}
+                >
+                  Get Current Time
+                </Button>
+              </Box>
+
+              <Divider sx={{ my: 3 }} />
+
+              <Typography variant="h6" gutterBottom>
+                Convert Timestamp
+              </Typography>
+              <TextField
+                label="Enter timestamp (milliseconds)"
+                fullWidth
+                value={timestampInput}
+                onChange={(e) => setTimestampInput(e.target.value)}
+                margin="normal"
+                placeholder="e.g., 1732467762000"
+              />
+              <Box display="flex" justifyContent="flex-end" mt={2}>
+                <Button variant="contained" onClick={handleConvertTimestamp}>
+                  Convert
+                </Button>
+              </Box>
+
+              {(timestampLocalTime || timestampUtcTime) && (
+                <Box mt={4}>
+                  <TextField
+                    label="Local Time"
+                    fullWidth
+                    value={timestampLocalTime}
+                    margin="normal"
+                    InputProps={{ readOnly: true }}
+                  />
+                  <TextField
+                    label="UTC Time"
+                    fullWidth
+                    value={timestampUtcTime}
+                    margin="normal"
+                    InputProps={{ readOnly: true }}
+                  />
+                </Box>
+              )}
             </Box>
           )}
 
