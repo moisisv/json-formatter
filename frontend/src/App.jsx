@@ -18,11 +18,16 @@ import {
   Divider,
   Tabs,
   Tab,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import ReactJson from "react-json-view";
 import Editor from "@monaco-editor/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import * as Diff from "diff";
+import CryptoJS from "crypto-js";
 
 const darkTheme = createTheme({
   palette: {
@@ -31,6 +36,8 @@ const darkTheme = createTheme({
 });
 
 const LOCAL_STORAGE_KEY = "json_history";
+const CRYPTO_KEY_STORAGE_KEY = "crypto_secret_key";
+
 
 const copy2clipboard = async (text = "") => {
   // dispatch(saveZeroPixelConfig(params));
@@ -64,12 +71,33 @@ function App() {
   const [timestampUtcTime, setTimestampUtcTime] = useState("");
   const [currentTimestamp, setCurrentTimestamp] = useState(Date.now());
 
+  // Diff states
+  const [diffText1, setDiffText1] = useState("");
+  const [diffText2, setDiffText2] = useState("");
+  const [diffResult, setDiffResult] = useState([]);
+
+  // Crypto states
+  const [cryptoSecretKey, setCryptoSecretKey] = useState(
+    localStorage.getItem(CRYPTO_KEY_STORAGE_KEY) || "anosys-default-secret-key-123"
+  );
+  const [cryptoInput, setCryptoInput] = useState("");
+  const [cryptoOutput, setCryptoOutput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+
+
+
   useEffect(() => {
     const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (saved) {
       setHistory(JSON.parse(saved));
     }
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem(CRYPTO_KEY_STORAGE_KEY, cryptoSecretKey);
+  }, [cryptoSecretKey]);
+
 
   const saveToHistory = (formattedJson) => {
     const newEntry = {
@@ -233,6 +261,59 @@ function App() {
     setTimestampUtcTime(date.toUTCString());
   };
 
+  const handleCompare = () => {
+    const diff = Diff.diffLines(diffText1, diffText2);
+    setDiffResult(diff);
+  };
+
+  // Crypto handlers
+  const handleCryptoEncrypt = () => {
+    try {
+      // Try to parse as JSON first, if it fails, just encrypt as string
+      let dataToEncrypt;
+      try {
+        dataToEncrypt = JSON.parse(cryptoInput);
+      } catch {
+        dataToEncrypt = cryptoInput;
+      }
+
+      const jsonString = typeof dataToEncrypt === "string" ? dataToEncrypt : JSON.stringify(dataToEncrypt);
+      const encrypted = CryptoJS.AES.encrypt(jsonString, cryptoSecretKey).toString();
+      setCryptoOutput(encrypted);
+    } catch (error) {
+      console.error("Encryption error:", error);
+      setError("Encryption failed");
+      setShowAlert(true);
+    }
+  };
+
+  const handleCryptoDecrypt = () => {
+    try {
+      if (!cryptoInput) return;
+      const bytes = CryptoJS.AES.decrypt(cryptoInput, cryptoSecretKey);
+      const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+
+      if (!decryptedString) {
+        // Fallback or error
+        setCryptoOutput("Decryption failed: Invalid key or data");
+        return;
+      }
+
+      // Try to format as JSON if possible
+      try {
+        const parsed = JSON.parse(decryptedString);
+        setCryptoOutput(JSON.stringify(parsed, null, 2));
+      } catch {
+        setCryptoOutput(decryptedString);
+      }
+    } catch (error) {
+      console.error("Decryption error:", error);
+      setCryptoOutput("Decryption error: Ensure the input is valid encrypted text");
+    }
+  };
+
+
+
   return (
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
@@ -292,15 +373,26 @@ function App() {
           </Typography>
 
           {/* Tabs */}
-          <Tabs value={tab} onChange={handleTabChange} sx={{ mb: 2 }}>
+          <Tabs
+            value={tab}
+            onChange={handleTabChange}
+            sx={{ mb: 2 }}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+          >
             <Tab label="Raw View" />
             <Tab label="Tree View" />
             <Tab label="Convert to Base64" />
             <Tab label="Decode from Base64" />
             <Tab label="MD5 Hash" />
             <Tab label="Markdown Preview" />
-            <Tab label="Timestamp Converter" /> {/* New Tab */}
+            <Tab label="Timestamp Converter" />
+            <Tab label="Text Diff" />
+            <Tab label="Crypto Tool" />
           </Tabs>
+
+
 
           {/* JSON Raw View */}
           {tab === 0 && (
@@ -630,6 +722,170 @@ function App() {
               )}
             </Box>
           )}
+          {/* Text Diff */}
+          {tab === 7 && (
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                Text Diff
+              </Typography>
+              <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+                <TextField
+                  label="Original Text"
+                  multiline
+                  fullWidth
+                  minRows={10}
+                  value={diffText1}
+                  onChange={(e) => setDiffText1(e.target.value)}
+                  variant="outlined"
+                />
+                <TextField
+                  label="Changed Text"
+                  multiline
+                  fullWidth
+                  minRows={10}
+                  value={diffText2}
+                  onChange={(e) => setDiffText2(e.target.value)}
+                  variant="outlined"
+                />
+              </Box>
+              <Box display="flex" justifyContent="flex-end" mb={4}>
+                <Button variant="contained" onClick={handleCompare}>
+                  Compare
+                </Button>
+              </Box>
+
+              {diffResult.length > 0 && (
+                <Box
+                  sx={{
+                    p: 2,
+                    border: "1px solid #555",
+                    borderRadius: 2,
+                    bgcolor: "#1e1e1e",
+                    fontFamily: "monospace",
+                    whiteSpace: "pre-wrap",
+                    overflowY: "auto",
+                    maxHeight: "500px",
+                  }}
+                >
+                  {diffResult.map((part, index) => {
+                    const color = part.added ? "#4caf50" : part.removed ? "#f44336" : "inherit";
+                    const backgroundColor = part.added ? "rgba(76, 175, 80, 0.1)" : part.removed ? "rgba(244, 67, 54, 0.1)" : "transparent";
+                    const textDecoration = part.removed ? "line-through" : "none";
+
+                    return (
+                      <span
+                        key={index}
+                        style={{
+                          color,
+                          backgroundColor,
+                          textDecoration,
+                          display: "inline-block",
+                          width: "100%",
+                        }}
+                      >
+                        {part.value}
+                      </span>
+                    );
+                  })}
+                </Box>
+              )}
+            </Box>
+          )}
+
+          {/* Crypto Tool */}
+          {tab === 8 && (
+            <Box>
+              <Typography variant="h6" gutterBottom>
+                AES Encryption / Decryption
+              </Typography>
+              <TextField
+                label="Secret Key"
+                fullWidth
+                value={cryptoSecretKey}
+                onChange={(e) => setCryptoSecretKey(e.target.value)}
+                margin="normal"
+                variant="outlined"
+                type={showPassword ? "text" : "password"}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword(!showPassword)}
+                        edge="end"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <TextField
+                label="Input Data (Plain text or Encrypted string)"
+                multiline
+                fullWidth
+                minRows={6}
+                value={cryptoInput}
+                onChange={(e) => setCryptoInput(e.target.value)}
+                margin="normal"
+                maxRows={12}
+              />
+              <Box display="flex" justifyContent="flex-end" gap={2} mt={2} mb={4}>
+                <Button variant="contained" color="primary" onClick={handleCryptoEncrypt}>
+                  Encrypt
+                </Button>
+                <Button variant="contained" color="secondary" onClick={handleCryptoDecrypt}>
+                  Decrypt
+                </Button>
+              </Box>
+
+              {cryptoOutput && (
+                <Box mt={4}>
+                  <Typography variant="h6" gutterBottom>
+                    Result
+                  </Typography>
+                  <Box
+                    sx={{
+                      height: "300px",
+                      border: "1px solid #555",
+                      borderRadius: 2,
+                      mb: 2
+                    }}
+                  >
+                    <Editor
+                      height="100%"
+                      defaultLanguage="text"
+                      theme="vs-dark"
+                      value={cryptoOutput}
+                      options={{
+                        readOnly: true,
+                        minimap: { enabled: false },
+                        fontSize: 14,
+                        fontFamily: "monospace",
+                        scrollBeyondLastLine: false,
+                        wordWrap: "on",
+                      }}
+                    />
+                  </Box>
+                  <Box display="flex" justifyContent="flex-end">
+                    <Button
+                      variant="outlined"
+                      color="secondary"
+                      onClick={() => {
+                        navigator.clipboard.writeText(cryptoOutput);
+                        setCopySuccess(true);
+                        setTimeout(() => setCopySuccess(false), 2000);
+                      }}
+                    >
+                      Copy Result
+                    </Button>
+                  </Box>
+                </Box>
+              )}
+            </Box>
+          )}
+
+
 
           {/* JSON Buttons */}
           {tab === 0 && (
