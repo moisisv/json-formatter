@@ -8,6 +8,10 @@
 # testing
 /coverage
 
+# Next.js build and cache
+/.next/
+/out/
+
 # production
 /build
 
