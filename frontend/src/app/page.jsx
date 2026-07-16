@@ -24,6 +24,7 @@ import MarkdownPreviewer from "../components/MarkdownPreviewer";
 import TimestampConverter from "../components/TimestampConverter";
 import TextDiff from "../components/TextDiff";
 import CryptoTool from "../components/CryptoTool";
+import GreeklishConverter from "../components/GreeklishConverter";
 
 const LOCAL_STORAGE_KEY = "json_history";
 
@@ -255,6 +256,7 @@ export default function Home() {
           <Tab label="Timestamp" />
           <Tab label="Text Diff" />
           <Tab label="Crypto" />
+          <Tab label="Greeklish to Greek" />
         </Tabs>
 
         {/* Tab Panels */}
@@ -293,6 +295,10 @@ export default function Home() {
 
         <TabPanel value={tab} index={7}>
           <CryptoTool />
+        </TabPanel>
+
+        <TabPanel value={tab} index={8}>
+          <GreeklishConverter />
         </TabPanel>
       </Box>
 
