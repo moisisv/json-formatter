@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Box, Typography, Stack, Divider } from "@mui/material";
+import { Box, Typography, Stack, Divider, Paper } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { Translate, Check, ContentCopy } from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
@@ -100,49 +100,53 @@ export default function GreeklishConverter() {
       )}
 
       {output && stats && (
-        <Box
+        <Paper
+          elevation={0}
           sx={{
-            p: 2,
-            mb: 3,
-            borderRadius: 1.5,
-            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.05),
-            border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
+            p: 3,
+            mb: 4,
+            borderRadius: 2,
+            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+            border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
           }}
         >
           <Stack
             direction="row"
-            spacing={3}
+            spacing={4}
             divider={<Divider orientation="vertical" flexItem />}
             alignItems="center"
+            flexWrap="wrap"
+            useFlexGap
+            rowGap={2}
           >
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 500 }}>
-                Provider
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
+                PROVIDER
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, textTransform: "capitalize" }}>
+              <Typography variant="h5" sx={{ fontWeight: 600, textTransform: "capitalize" }}>
                 {stats.provider ? stats.provider.replace("-", " ") : "N/A"}
               </Typography>
             </Box>
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 500 }}>
-                Model
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
+                MODEL
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: "monospace" }}>
+              <Typography variant="h5" sx={{ fontWeight: 600, fontFamily: "monospace" }}>
                 {stats.model || "N/A"}
               </Typography>
             </Box>
             {stats.usage && (
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 500 }}>
-                  Tokens Used
+                <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
+                  TOKENS USED
                 </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                <Typography variant="h5" sx={{ fontWeight: 600 }}>
                   {stats.usage.total_tokens ?? (stats.usage.prompt_tokens + stats.usage.completion_tokens) ?? 0}
                 </Typography>
               </Box>
             )}
           </Stack>
-        </Box>
+        </Paper>
       )}
 
       {output && (

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Box, Typography, Divider, Stack, Grid, IconButton } from "@mui/material";
+import { Box, Typography, Divider, Stack, Grid, IconButton, Paper } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { AccessTime, Check, ContentCopy, Sync } from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
@@ -68,13 +68,14 @@ export default function TimestampConverter() {
       </Typography>
 
       {/* Summary & Stats Banner (Section 12) */}
-      <Box
+      <Paper
+        elevation={0}
         sx={{
           p: 3,
           mb: 4,
-          borderRadius: "6px",
+          borderRadius: 2,
           bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
-          border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
+          border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
         }}
       >
         <Stack
@@ -133,7 +134,7 @@ export default function TimestampConverter() {
             Use Current Time
           </SharedButton>
         </Stack>
-      </Box>
+      </Paper>
 
       {/* Converter Form */}
       <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
@@ -189,8 +190,8 @@ export default function TimestampConverter() {
             <Box
               sx={{
                 px: 2,
-                py: 1,
-                bgcolor: (theme) => alpha(theme.palette.action.hover, 0.5),
+                py: 1.25,
+                bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
                 borderBottom: "1px solid",
                 borderColor: "divider",
               }}
@@ -201,7 +202,7 @@ export default function TimestampConverter() {
                   fontWeight: 700,
                   letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "text.secondary",
+                  color: "text.primary",
                   fontSize: "0.68rem",
                 }}
               >

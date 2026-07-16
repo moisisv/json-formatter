@@ -7,6 +7,7 @@ import { Check, ContentCopy, KeyboardTab, MergeType } from "@mui/icons-material"
 import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
+import SharedTabSelection from "./SharedTabSelection";
 
 export default function Base64Converter() {
   const [mode, setMode] = useState("encode"); // 'encode' | 'decode'
@@ -55,87 +56,16 @@ export default function Base64Converter() {
         Encode text to base64 format or decode base64 strings back to UTF-8 text.
       </Typography>
 
-      <Box
-        sx={{
-          display: "inline-flex",
-          p: 0.5,
-          borderRadius: "6px",
-          bgcolor: (theme) => theme.palette.background.default,
-          border: (theme) => `1px solid ${theme.palette.divider}`,
-          mb: 3,
-        }}
-      >
-        <SharedButton
-          variant="text"
-          onClick={() => toggleMode("encode")}
-          startIcon={<KeyboardTab />}
-          sx={{
-            borderRadius: "4px",
-            px: 3,
-            py: 1,
-            fontWeight: 600,
-            bgcolor: (theme) =>
-              mode === "encode"
-                ? alpha(theme.palette.primary.main, 0.15)
-                : "transparent",
-            color: (theme) =>
-              mode === "encode"
-                ? theme.palette.primary.main
-                : theme.palette.text.secondary,
-            border: (theme) =>
-              mode === "encode"
-                ? `1px solid ${alpha(theme.palette.primary.main, 0.2)}`
-                : "1px solid transparent",
-            "&:hover": {
-              bgcolor: (theme) =>
-                mode === "encode"
-                  ? alpha(theme.palette.primary.main, 0.22)
-                  : theme.palette.action.hover,
-              color: (theme) =>
-                mode === "encode"
-                  ? theme.palette.primary.main
-                  : theme.palette.text.primary,
-            },
-          }}
-        >
-          Encode
-        </SharedButton>
-        <SharedButton
-          variant="text"
-          onClick={() => toggleMode("decode")}
-          startIcon={<MergeType />}
-          sx={{
-            borderRadius: "4px",
-            px: 3,
-            py: 1,
-            fontWeight: 600,
-            bgcolor: (theme) =>
-              mode === "decode"
-                ? alpha(theme.palette.primary.main, 0.15)
-                : "transparent",
-            color: (theme) =>
-              mode === "decode"
-                ? theme.palette.primary.main
-                : theme.palette.text.secondary,
-            border: (theme) =>
-              mode === "decode"
-                ? `1px solid ${alpha(theme.palette.primary.main, 0.2)}`
-                : "1px solid transparent",
-            "&:hover": {
-              bgcolor: (theme) =>
-                mode === "decode"
-                  ? alpha(theme.palette.primary.main, 0.22)
-                  : theme.palette.action.hover,
-              color: (theme) =>
-                mode === "decode"
-                  ? theme.palette.primary.main
-                  : theme.palette.text.primary,
-            },
-          }}
-        >
-          Decode
-        </SharedButton>
-      </Box>
+      <SharedTabSelection
+        value={mode}
+        onChange={toggleMode}
+        options={[
+          { value: "encode", label: "Encode", icon: <KeyboardTab /> },
+          { value: "decode", label: "Decode", icon: <MergeType /> },
+        ]}
+        sx={{ mb: 3 }}
+      />
+
 
       {/* Input */}
       <SharedTextField
