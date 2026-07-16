@@ -47,7 +47,7 @@ const callChatCompletionWithFallback = async ({ messages, maxTokens = 2048, temp
         "X-OpenRouter-Title": "AnoSys Toolkit Translation",
       },
       data: {
-        model: "openai/gpt-oss-120b:free",
+        model: "google/gemma-4-26b-a4b-it:free",
         max_tokens: maxTokens,
         temperature,
         messages,
@@ -170,7 +170,7 @@ app.post("/api/greeklish-to-greek", async (req, res) => {
   const messages = [
     {
       role: "system",
-      content: "You are an expert AI assistant specializing in Greek language. Your task is to translate the input text written in Greeklish (Greek written using Latin characters) to proper Greek text, with correct accents (τόνους) and orthography. Provide only the translated Greek text, without any additional explanations, notes, or chat chatter."
+      content: "You are an expert AI assistant specializing in Greek language. Your task is to translate the input text written in Greeklish (Greek written using Latin characters) to proper Greek text, with correct accents (τόνους) and orthography.\n\nKey guidelines:\n1. Greeklish is phonetic—it is based on how words sound when spoken in Greek, not direct letter-by-letter translation.\n2. Under no circumstances should you split single Greeklish words into separate Greek words (for example, \"episinapto\" is the single word \"επισυνάπτω\", do not translate it as two words like \"επίσης απαντώ\").\n3. Ensure proper grammar, syntax, declensions, and case agreements (for example, \"apo tin Peiraios\" should be \"από την Πειραιώς\", not \"από την Πειραιάς\").\n4. Correct any spelling, typing, or grammar mistakes from the input, but preserve the exact meaning.\n5. Provide only the final translated Greek text, without any additional explanations, notes, or chat chatter. Double check the output for correctness and natural Greek flow."
     },
     {
       role: "user",
