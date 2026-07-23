@@ -92,7 +92,17 @@ export default function GreeklishConverter() {
       </Box>
 
       {error && (
-        <Box sx={{ mt: 2, mb: 2, p: 2, bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(211, 47, 47, 0.15)' : '#ffebee'), borderRadius: '6px', border: '1px solid', borderColor: 'error.main' }}>
+        <Box
+          sx={{
+            mt: 2,
+            mb: 2,
+            p: 2,
+            bgcolor: (theme) => alpha(theme.palette.error.main, 0.12),
+            borderRadius: "6px",
+            border: "1px solid",
+            borderColor: "error.main",
+          }}
+        >
           <Typography variant="body2" color="error">
             {error}
           </Typography>

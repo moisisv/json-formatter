@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Box, Typography, Grid } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { alpha } from "@mui/material/styles";
@@ -15,11 +15,25 @@ export default function TextDiff() {
   const isDark = theme.palette.mode === "dark";
   const [text1, setText1] = useState("");
   const [text2, setText2] = useState("");
-  const [diffResult, setDiffResult] = useState([]);
+  const [shouldCompare, setShouldCompare] = useState(false);
+
+  const diffResult = useMemo(() => {
+    if (!shouldCompare || (!text1 && !text2)) return [];
+    return Diff.diffLines(text1, text2);
+  }, [text1, text2, shouldCompare]);
 
   const handleCompare = () => {
-    const diff = Diff.diffLines(text1, text2);
-    setDiffResult(diff);
+    setShouldCompare(true);
+  };
+
+  const handleText1Change = (e) => {
+    setText1(e.target.value);
+    setShouldCompare(false);
+  };
+
+  const handleText2Change = (e) => {
+    setText2(e.target.value);
+    setShouldCompare(false);
   };
 
   return (
@@ -40,7 +54,7 @@ export default function TextDiff() {
             maxRows={16}
             placeholder="Paste the original text here..."
             value={text1}
-            onChange={(e) => setText1(e.target.value)}
+            onChange={handleText1Change}
           />
         </Grid>
         <Grid item xs={12} md={6}>
@@ -51,7 +65,7 @@ export default function TextDiff() {
             maxRows={16}
             placeholder="Paste the modified text here..."
             value={text2}
-            onChange={(e) => setText2(e.target.value)}
+            onChange={handleText2Change}
           />
         </Grid>
       </Grid>
@@ -89,7 +103,10 @@ export default function TextDiff() {
               border: "1px solid",
               borderColor: "divider",
               borderRadius: "6px",
-              bgcolor: isDark ? "#121214" : "#f9fafb",
+              bgcolor: (theme) =>
+                theme.palette.mode === "dark"
+                  ? alpha(theme.palette.background.paper, 0.6)
+                  : alpha(theme.palette.action.hover, 0.4),
               fontFamily: "monospace",
               fontSize: "0.775rem", // Monospace size from Section 9
               lineHeight: 1.6,

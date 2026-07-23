@@ -51,7 +51,7 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
           borderColor: (theme) => theme.palette.divider,
           borderRadius: "6px",
           overflow: "hidden",
-          bgcolor: isDark ? "#1e1e1e" : "#ffffff",
+          bgcolor: (theme) => theme.palette.background.paper,
           "& .monaco-editor": {
             paddingTop: "8px",
           },
