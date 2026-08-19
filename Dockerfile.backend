@@ -1,6 +1,12 @@
 FROM node:18-alpine
 WORKDIR /app
-COPY backend/ .
+
+# Copy package manifests first to leverage Docker layer caching
+COPY backend/package.json backend/package-lock.json* ./
 RUN npm install
+
+# Copy application source code
+COPY backend/ .
+
 EXPOSE 3001
 CMD ["npm", "start"]
