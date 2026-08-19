@@ -10,6 +10,50 @@ import SharedCard from "./SharedCard";
 
 const CRYPTO_KEY_STORAGE_KEY = "crypto_secret_key";
 
+const extractCipherText = (rawInput) => {
+  if (!rawInput || typeof rawInput !== "string") return "";
+  let cipherText = rawInput.trim();
+
+  // Try parsing JSON first
+  try {
+    const parsed = JSON.parse(cipherText);
+
+    const findCipher = (obj) => {
+      if (!obj) return null;
+      if (typeof obj === "string") return obj.trim();
+      if (typeof obj === "object" && !Array.isArray(obj)) {
+        for (const key of ["data", "Data", "ciphertext", "cipherText", "cipher", "encrypted", "payload", "value"]) {
+          if (typeof obj[key] === "string" && obj[key].trim()) {
+            return obj[key].trim();
+          }
+        }
+        for (const k of Object.keys(obj)) {
+          if (typeof obj[k] === "object" && obj[k] !== null) {
+            const nested = findCipher(obj[k]);
+            if (nested) return nested;
+          }
+        }
+      }
+      return null;
+    };
+
+    const extracted = findCipher(parsed);
+    if (extracted) {
+      return extracted;
+    }
+  } catch {
+    // If standard JSON.parse fails, try regex for common formats like {data: "..."} or data=...
+    const match = cipherText.match(
+      /(?:["']?(?:data|Data|ciphertext|cipherText|cipher|encrypted|payload|value)["']?)\s*[:=]\s*["']?([A-Za-z0-9+/=_-]+)["']?/i
+    );
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+
+  return cipherText;
+};
+
 export default function CryptoTool() {
   const [secretKey, setSecretKey] = useState("anosys-default-secret-key-123");
   const [input, setInput] = useState("");
@@ -53,8 +97,10 @@ export default function CryptoTool() {
 
   const handleDecrypt = () => {
     try {
-      if (!input) return;
-      const bytes = CryptoJS.AES.decrypt(input, secretKey);
+      if (!input || !input.trim()) return;
+      const cipherToDecrypt = extractCipherText(input);
+
+      const bytes = CryptoJS.AES.decrypt(cipherToDecrypt, secretKey);
       const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
 
       if (!decryptedString) {
