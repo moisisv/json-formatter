@@ -91,13 +91,13 @@ export default function TextDiff() {
           borderBottom: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.08)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.08)",
         }}
       >
         <Box display="flex" alignItems="center" gap={1.25}>
           <CompareArrows color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800 }}>
             Text & Code Diff Engine
           </Typography>
         </Box>
@@ -134,7 +134,7 @@ export default function TextDiff() {
           <Typography
             variant="caption"
             sx={{
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               color: "text.secondary",
@@ -169,7 +169,7 @@ export default function TextDiff() {
           <Typography
             variant="caption"
             sx={{
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
               color: "text.secondary",
@@ -232,7 +232,7 @@ export default function TextDiff() {
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
+                fontWeight: 800,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
                 color: "text.secondary",
@@ -257,7 +257,7 @@ export default function TextDiff() {
               />
               <SharedChip
                 label={`${diffStats.unchanged} Unchanged`}
-                color="primary"
+                color="neutral"
                 size="small"
               />
             </Box>
@@ -270,12 +270,12 @@ export default function TextDiff() {
               border: "1px solid",
               borderColor: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "rgba(255, 255, 255, 0.08)"
+                  ? "#1e293b"
                   : "rgba(15, 23, 42, 0.08)",
-              borderRadius: "10px",
+              borderRadius: "8px",
               bgcolor: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "rgba(11, 15, 25, 0.75)"
+                  ? "#080c17"
                   : "rgba(255, 255, 255, 0.75)",
               backdropFilter: "blur(16px)",
               fontFamily: "'JetBrains Mono', monospace",
@@ -286,14 +286,14 @@ export default function TextDiff() {
               maxHeight: "520px",
               boxShadow: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.3)"
+                  ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.4)"
                   : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.03)",
               "&::-webkit-scrollbar": {
                 width: "6px",
                 height: "6px",
               },
               "&::-webkit-scrollbar-thumb": {
-                backgroundColor: (theme) => alpha(theme.palette.text.disabled, 0.2),
+                backgroundColor: "#1e293b",
                 borderRadius: "3px",
               },
             }}

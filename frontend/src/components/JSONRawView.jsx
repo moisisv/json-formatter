@@ -117,14 +117,14 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
           borderBottom: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.08)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.08)",
         }}
       >
         <Box display="flex" alignItems="center" gap={1.5}>
           <Box display="flex" alignItems="center" gap={1}>
-            <DataObject color="primary" />
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+            <DataObject sx={{ color: "primary.main" }} />
+            <Typography variant="h6" sx={{ fontWeight: 800, fontSize: "1rem", color: "text.primary" }}>
               Raw JSON Editor
             </Typography>
           </Box>
@@ -137,7 +137,7 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
           <SharedChip
             label={`${charCount} Characters`}
             size="small"
-            color="secondary"
+            color="neutral"
             sx={{ height: 22, fontSize: "0.68rem" }}
           />
         </Box>
@@ -160,7 +160,7 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
             <span>
               <SharedButton
                 variant="outlined"
-                color="secondary"
+                color="inherit"
                 size="small"
                 startIcon={<Compress />}
                 onClick={handleMinify}
@@ -194,17 +194,17 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
           border: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.08)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.08)",
-          borderRadius: "10px",
+          borderRadius: "8px",
           overflow: "hidden",
           bgcolor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(11, 15, 25, 0.8)"
+              ? "#080c17"
               : "rgba(255, 255, 255, 0.8)",
           boxShadow: (theme) =>
             theme.palette.mode === "dark"
-              ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.4)"
+              ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.5)"
               : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.04)",
           "& .monaco-editor": {
             paddingTop: "8px",

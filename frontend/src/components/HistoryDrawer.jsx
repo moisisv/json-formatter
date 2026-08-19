@@ -73,17 +73,17 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
             borderRight: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.08)"
+                ? "#1e293b"
                 : "rgba(15, 23, 42, 0.08)",
             bgcolor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(11, 14, 20, 0.75)"
-                : "rgba(255, 255, 255, 0.8)",
+                ? "rgba(8, 11, 22, 0.96)"
+                : "rgba(255, 255, 255, 0.9)",
             backdropFilter: "blur(24px) saturate(180%)",
             WebkitBackdropFilter: "blur(24px) saturate(180%)",
             boxShadow: (theme) =>
               theme.palette.mode === "dark"
-                ? "4px 0 24px 0 rgba(0, 0, 0, 0.35)"
+                ? "4px 0 24px 0 rgba(0, 0, 0, 0.45)"
                 : "4px 0 24px 0 rgba(31, 38, 135, 0.04)",
             display: "flex",
             flexDirection: "column",
@@ -103,7 +103,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
             borderBottom: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.06)"
+                ? "#1e293b"
                 : "rgba(15, 23, 42, 0.06)",
           }}
         >
@@ -116,11 +116,11 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                   justifyContent: "center",
                   width: 32,
                   height: 32,
-                  borderRadius: "8px",
+                  borderRadius: "6px",
                   bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
                   color: "primary.main",
                   border: "1px solid",
-                  borderColor: (theme) => alpha(theme.palette.primary.main, 0.25),
+                  borderColor: (theme) => alpha(theme.palette.primary.main, 0.3),
                 }}
               >
                 <History fontSize="small" />
@@ -144,18 +144,19 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
               size="small"
               onClick={() => setCollapsed(!collapsed)}
               sx={{
-                borderRadius: "8px",
+                borderRadius: "6px",
                 border: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.08)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.08)",
                 bgcolor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.04)"
+                    ? "#080c17"
                     : "rgba(15, 23, 42, 0.02)",
                 "&:hover": {
                   bgcolor: (theme) => theme.palette.action.hover,
+                  borderColor: "primary.main",
                 },
               }}
             >
@@ -166,7 +167,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
 
         {/* Filter Search Field */}
         {!collapsed && history.length > 3 && (
-          <Box sx={{ px: 2, pt: 2, pb: 1 }}>
+          <Box sx={{ px: 2, pt: 1, pb: 1 }}>
             <SharedTextField
               placeholder="Search history..."
               size="small"
@@ -199,7 +200,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
 
         {/* Clear History Trigger */}
         {!collapsed && history.length > 0 && (
-          <Box sx={{ px: 2, py: 1.5 }}>
+          <Box sx={{ px: 2, py: 1 }}>
             <SharedButton
               variant="outlined"
               color="error"
@@ -209,11 +210,11 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
               onClick={() => setClearDialogOpen(true)}
               sx={{
                 fontSize: "0.75rem",
-                py: 0.6,
-                borderColor: (theme) => alpha(theme.palette.error.main, 0.3),
+                py: 0.5,
+                borderColor: (theme) => alpha(theme.palette.error.main, 0.35),
                 "&:hover": {
                   borderColor: "error.main",
-                  bgcolor: (theme) => alpha(theme.palette.error.main, 0.08),
+                  bgcolor: (theme) => alpha(theme.palette.error.main, 0.12),
                 },
               }}
             >
@@ -231,7 +232,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                 size="small"
                 sx={{
                   border: "1px solid",
-                  borderColor: (theme) => alpha(theme.palette.error.main, 0.2),
+                  borderColor: (theme) => alpha(theme.palette.error.main, 0.25),
                 }}
               >
                 <DeleteOutline fontSize="small" />
@@ -240,7 +241,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
           </Box>
         )}
 
-        <Divider sx={{ opacity: 0.6 }} />
+        <Divider sx={{ opacity: 0.6, my: 1, borderColor: "#1e293b" }} />
 
         {/* History List */}
         <Box
@@ -252,40 +253,43 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
               width: "5px",
             },
             "&::-webkit-scrollbar-thumb": {
-              backgroundColor: (theme) => alpha(theme.palette.text.disabled, 0.2),
+              backgroundColor: "#1e293b",
               borderRadius: "3px",
             },
           }}
         >
-          <List dense sx={{ p: 0, display: "flex", flexDirection: "column", gap: 1 }}>
+          <List dense sx={{ p: 0, display: "flex", flexDirection: "column", gap: 0.85 }}>
             {filteredHistory.map((entry) => (
               <ListItem key={entry.id} disablePadding sx={{ display: "block" }}>
                 <ListItemButton
                   onClick={() => onRestore(entry.json)}
                   sx={{
-                    px: collapsed ? 1 : 1.75,
-                    py: 1.25,
-                    borderRadius: "8px",
+                    px: collapsed ? 1 : 1.5,
+                    py: 1,
+                    borderRadius: "6px",
                     border: "1px solid",
                     borderColor: (theme) =>
                       theme.palette.mode === "dark"
-                        ? "rgba(255, 255, 255, 0.06)"
+                        ? "#1e293b"
                         : "rgba(15, 23, 42, 0.06)",
                     bgcolor: (theme) =>
                       theme.palette.mode === "dark"
-                        ? "rgba(15, 23, 42, 0.4)"
+                        ? "#0a0e1a"
                         : "rgba(255, 255, 255, 0.6)",
                     backdropFilter: "blur(8px)",
                     transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                     "&:hover": {
                       bgcolor: (theme) =>
                         theme.palette.mode === "dark"
-                          ? "rgba(56, 189, 248, 0.12)"
-                          : "rgba(2, 132, 199, 0.08)",
-                      borderColor: (theme) => alpha(theme.palette.primary.main, 0.4),
+                          ? "#141e33"
+                          : "rgba(37, 99, 235, 0.08)",
+                      borderColor: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? "rgba(59, 130, 246, 0.4)"
+                          : "rgba(37, 99, 235, 0.3)",
                       transform: "translateY(-1px)",
                       boxShadow: (theme) =>
-                        `0 4px 12px 0 ${alpha(theme.palette.primary.main, 0.15)}`,
+                        `0 4px 12px 0 rgba(0, 0, 0, 0.35)`,
                       "& .item-actions": {
                         opacity: 1,
                       },
@@ -321,7 +325,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                         <Typography
                           variant="caption"
                           sx={{
-                            fontWeight: 600,
+                            fontWeight: 700,
                             color: "text.primary",
                             fontSize: "0.75rem",
                           }}
@@ -339,7 +343,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                             display: "flex",
                             alignItems: "center",
                             gap: 0.5,
-                            opacity: 0.7,
+                            opacity: 0.6,
                             transition: "opacity 0.15s ease",
                           }}
                         >
@@ -362,7 +366,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                         variant="caption"
                         sx={{
                           color: "text.secondary",
-                          fontFamily: "monospace",
+                          fontFamily: "'JetBrains Mono', monospace",
                           fontSize: "0.72rem",
                           textOverflow: "ellipsis",
                           overflow: "hidden",
@@ -370,14 +374,14 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                           display: "block",
                           bgcolor: (theme) =>
                             theme.palette.mode === "dark"
-                              ? "rgba(0, 0, 0, 0.25)"
+                              ? "#060811"
                               : "rgba(0, 0, 0, 0.04)",
                           p: 0.5,
                           borderRadius: "4px",
                           border: "1px solid",
                           borderColor: (theme) =>
                             theme.palette.mode === "dark"
-                              ? "rgba(255, 255, 255, 0.04)"
+                              ? "#1e293b"
                               : "rgba(0, 0, 0, 0.04)",
                         }}
                       >
@@ -403,7 +407,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory,
                 }}
               >
                 <Code sx={{ fontSize: 36, opacity: 0.4 }} />
-                <Typography variant="body2" sx={{ fontSize: "0.8125rem" }}>
+                <Typography variant="body2" sx={{ fontSize: "0.8125rem", color: "#94a3b8" }}>
                   {searchQuery ? "No matching entries" : "No format history yet"}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">

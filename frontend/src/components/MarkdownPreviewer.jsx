@@ -221,12 +221,12 @@ export default function MarkdownPreviewer() {
               border: "1px solid",
               borderColor: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "rgba(255, 255, 255, 0.08)"
+                  ? "#1e293b"
                   : "rgba(15, 23, 42, 0.08)",
-              borderRadius: "10px",
+              borderRadius: "8px",
               bgcolor: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "rgba(11, 15, 25, 0.6)"
+                  ? "#080c17"
                   : "rgba(255, 255, 255, 0.7)",
               backdropFilter: "blur(16px)",
               minHeight: 350,
@@ -234,19 +234,19 @@ export default function MarkdownPreviewer() {
               maxHeight: { md: 560 },
               boxShadow: (theme) =>
                 theme.palette.mode === "dark"
-                  ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.3)"
+                  ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.4)"
                   : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.03)",
               "&::-webkit-scrollbar": {
                 width: "6px",
               },
               "&::-webkit-scrollbar-thumb": {
-                backgroundColor: (theme) => alpha(theme.palette.text.disabled, 0.2),
+                backgroundColor: "#1e293b",
                 borderRadius: "3px",
               },
               // Markdown Elements Typography
               "& h1, & h2, & h3, & h4, & h5, & h6": {
                 color: "text.primary",
-                fontWeight: 700,
+                fontWeight: 800,
                 letterSpacing: "-0.02em",
                 mt: 2.5,
                 mb: 1.25,
@@ -257,7 +257,7 @@ export default function MarkdownPreviewer() {
                 borderBottom: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.1)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.1)",
                 pb: 1,
               },
@@ -279,31 +279,32 @@ export default function MarkdownPreviewer() {
                 fontFamily: "'JetBrains Mono', monospace",
                 px: 0.8,
                 py: 0.25,
-                borderRadius: "6px",
+                borderRadius: "4px",
                 bgcolor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(56, 189, 248, 0.12)"
-                    : "rgba(2, 132, 199, 0.08)",
-                color: "primary.main",
+                    ? "rgba(59, 130, 246, 0.14)"
+                    : "rgba(37, 99, 235, 0.08)",
+                color: (theme) =>
+                  theme.palette.mode === "dark" ? "#60a5fa" : "#2563eb",
                 fontSize: "0.85em",
                 border: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(56, 189, 248, 0.2)"
-                    : "rgba(2, 132, 199, 0.15)",
+                    ? "rgba(59, 130, 246, 0.25)"
+                    : "rgba(37, 99, 235, 0.15)",
               },
               "& pre": {
                 p: 2.5,
-                borderRadius: "10px",
+                borderRadius: "8px",
                 bgcolor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(0, 0, 0, 0.45)"
+                    ? "#060811"
                     : "rgba(15, 23, 42, 0.04)",
                 overflowX: "auto",
                 border: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.08)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.08)",
                 my: 2,
                 "& code": {
@@ -318,19 +319,19 @@ export default function MarkdownPreviewer() {
                 borderCollapse: "separate",
                 borderSpacing: 0,
                 my: 2.5,
-                borderRadius: "8px",
+                borderRadius: "6px",
                 overflow: "hidden",
                 border: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.08)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.08)",
               },
               "& th, & td": {
                 borderBottom: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.06)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.06)",
                 p: 1.5,
                 fontSize: "0.875rem",
@@ -338,8 +339,8 @@ export default function MarkdownPreviewer() {
               "& th": {
                 bgcolor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(56, 189, 248, 0.1)"
-                    : "rgba(2, 132, 199, 0.06)",
+                    ? "rgba(30, 41, 59, 0.6)"
+                    : "rgba(37, 99, 235, 0.06)",
                 fontWeight: 700,
                 color: "text.primary",
               },
@@ -352,7 +353,7 @@ export default function MarkdownPreviewer() {
                 color: "text.secondary",
                 fontStyle: "italic",
                 bgcolor: (theme) => alpha(theme.palette.primary.main, 0.04),
-                borderRadius: "0 8px 8px 0",
+                borderRadius: "0 6px 6px 0",
               },
             }}
           >

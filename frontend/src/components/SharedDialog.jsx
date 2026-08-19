@@ -41,20 +41,20 @@ export default function SharedDialog({
       }}
       PaperProps={{
         sx: {
-          borderRadius: "16px",
+          borderRadius: "14px",
           p: 1.5,
           border: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.12)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.1)",
           bgcolor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(15, 23, 42, 0.88)"
-              : "rgba(255, 255, 255, 0.92)",
+              ? "rgba(11, 15, 28, 0.95)"
+              : "rgba(255, 255, 255, 0.95)",
           backdropFilter: "blur(24px) saturate(180%)",
           WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
+          boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.05)",
           maxWidth: "460px",
           width: "100%",
         },

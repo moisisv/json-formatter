@@ -45,74 +45,79 @@ export default function ThemeRegistry({ children }) {
         palette: {
           mode,
           primary: {
-            main: mode === "dark" ? "#38bdf8" : "#0284c7", // Electric Sky / Sapphire
-            light: mode === "dark" ? "#7dd3fc" : "#38bdf8",
-            dark: mode === "dark" ? "#0284c7" : "#0369a1",
-            contrastText: mode === "dark" ? "#0f172a" : "#ffffff",
+            main: mode === "dark" ? "#3b82f6" : "#2563eb", // Electric Sapphire / Cobalt Blue
+            light: mode === "dark" ? "#60a5fa" : "#3b82f6",
+            dark: mode === "dark" ? "#1d4ed8" : "#1e40af",
+            contrastText: "#ffffff",
           },
           secondary: {
-            main: mode === "dark" ? "#a78bfa" : "#7c3aed", // Royal Violet
-            light: mode === "dark" ? "#c4b5fd" : "#8b5cf6",
-            dark: mode === "dark" ? "#7c3aed" : "#6d28d9",
+            main: mode === "dark" ? "#ef4444" : "#dc2626", // Anosys Red / Crimson Accent
+            light: mode === "dark" ? "#f87171" : "#ef4444",
+            dark: mode === "dark" ? "#dc2626" : "#b91c1c",
+            contrastText: "#ffffff",
           },
           success: {
-            main: mode === "dark" ? "#34d399" : "#059669",
-            light: mode === "dark" ? "#6ee7b7" : "#10b981",
+            main: mode === "dark" ? "#10b981" : "#059669", // Emerald Rating Green
+            light: mode === "dark" ? "#34d399" : "#10b981",
             dark: mode === "dark" ? "#059669" : "#047857",
+            contrastText: "#ffffff",
           },
           warning: {
-            main: mode === "dark" ? "#fbbf24" : "#d97706",
-            light: mode === "dark" ? "#fcd34d" : "#f59e0b",
+            main: mode === "dark" ? "#f59e0b" : "#d97706", // Amber Star Gold
+            light: mode === "dark" ? "#fbbf24" : "#f59e0b",
             dark: mode === "dark" ? "#d97706" : "#b45309",
+            contrastText: "#ffffff",
           },
           error: {
-            main: mode === "dark" ? "#f87171" : "#dc2626",
-            light: mode === "dark" ? "#fca5a5" : "#ef4444",
-            dark: mode === "dark" ? "#dc2626" : "#b91c1c",
+            main: mode === "dark" ? "#ef4444" : "#dc2626",
+            light: mode === "dark" ? "#f87171" : "#ef4444",
+            dark: mode === "dark" ? "#dc2626" : "#991b1b",
           },
           info: {
             main: mode === "dark" ? "#60a5fa" : "#2563eb",
+            light: mode === "dark" ? "#93c5fd" : "#3b82f6",
+            dark: mode === "dark" ? "#2563eb" : "#1d4ed8",
           },
           background: {
-            default: mode === "dark" ? "#090b10" : "#f8fafc",
-            paper: mode === "dark" ? "rgba(15, 23, 42, 0.75)" : "rgba(255, 255, 255, 0.85)",
+            default: mode === "dark" ? "#060811" : "#f8fafc",
+            paper: mode === "dark" ? "rgba(11, 15, 28, 0.9)" : "rgba(255, 255, 255, 0.9)",
           },
-          divider: mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.08)",
+          divider: mode === "dark" ? "#1e293b" : "rgba(15, 23, 42, 0.08)",
           text: {
-            primary: mode === "dark" ? "#f8fafc" : "#0f172a",
+            primary: mode === "dark" ? "#ffffff" : "#0f172a",
             secondary: mode === "dark" ? "#94a3b8" : "#475569",
             disabled: mode === "dark" ? "#64748b" : "#94a3b8",
           },
           action: {
-            hover: mode === "dark" ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.04)",
-            selected: mode === "dark" ? "rgba(56, 189, 248, 0.12)" : "rgba(2, 132, 199, 0.1)",
+            hover: mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "rgba(15, 23, 42, 0.04)",
+            selected: mode === "dark" ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.1)",
           },
         },
         shape: {
-          borderRadius: 10,
+          borderRadius: 8,
         },
         typography: {
           fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           h3: {
-            fontWeight: 700,
+            fontWeight: 800,
             fontSize: "1.875rem",
             lineHeight: 1.25,
             letterSpacing: "-0.03em",
           },
           h4: {
-            fontWeight: 700,
+            fontWeight: 800,
             fontSize: "1.5rem",
             lineHeight: 1.3,
             letterSpacing: "-0.025em",
           },
           h5: {
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: "1.25rem",
             lineHeight: 1.35,
             letterSpacing: "-0.02em",
           },
           h6: {
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: "1rem",
             lineHeight: 1.4,
             letterSpacing: "-0.015em",
@@ -158,41 +163,44 @@ export default function ThemeRegistry({ children }) {
               containedPrimary: {
                 background:
                   mode === "dark"
-                    ? "linear-gradient(135deg, #38bdf8 0%, #2563eb 100%)"
-                    : "linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%)",
+                    ? "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)"
+                    : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
                 boxShadow:
                   mode === "dark"
-                    ? "0 4px 14px 0 rgba(56, 189, 248, 0.35)"
-                    : "0 4px 14px 0 rgba(2, 132, 199, 0.3)",
+                    ? "0 4px 14px 0 rgba(37, 99, 235, 0.35)"
+                    : "0 4px 14px 0 rgba(37, 99, 235, 0.3)",
                 color: "#ffffff",
+                border: mode === "dark" ? "1px solid rgba(96, 165, 250, 0.3)" : "none",
                 "&:hover": {
                   background:
                     mode === "dark"
-                      ? "linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%)"
-                      : "linear-gradient(135deg, #0369a1 0%, #1e40af 100%)",
+                      ? "linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)"
+                      : "linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)",
                   boxShadow:
                     mode === "dark"
-                      ? "0 6px 20px 0 rgba(56, 189, 248, 0.45)"
-                      : "0 6px 20px 0 rgba(2, 132, 199, 0.4)",
+                      ? "0 6px 20px 0 rgba(37, 99, 235, 0.45)"
+                      : "0 6px 20px 0 rgba(37, 99, 235, 0.4)",
                 },
               },
               containedSecondary: {
                 background:
                   mode === "dark"
-                    ? "linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%)"
-                    : "linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)",
+                    ? "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)"
+                    : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
                 boxShadow:
                   mode === "dark"
-                    ? "0 4px 14px 0 rgba(167, 139, 250, 0.35)"
-                    : "0 4px 14px 0 rgba(124, 58, 237, 0.3)",
+                    ? "0 4px 14px 0 rgba(239, 68, 68, 0.35)"
+                    : "0 4px 14px 0 rgba(220, 38, 38, 0.3)",
                 color: "#ffffff",
+                border: mode === "dark" ? "1px solid rgba(248, 113, 113, 0.3)" : "none",
               },
               outlined: {
                 backdropFilter: "blur(8px)",
-                borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.15)" : "rgba(0, 0, 0, 0.15)",
+                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.15)",
+                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.5)" : "rgba(255, 255, 255, 0.5)",
                 "&:hover": {
-                  borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.3)" : "rgba(0, 0, 0, 0.3)",
-                  backgroundColor: mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.04)",
+                  borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
+                  backgroundColor: mode === "dark" ? "rgba(59, 130, 246, 0.08)" : "rgba(37, 99, 235, 0.04)",
                 },
               },
             },
@@ -209,12 +217,13 @@ export default function ThemeRegistry({ children }) {
           MuiCard: {
             styleOverrides: {
               root: {
-                borderRadius: "14px",
+                borderRadius: "12px",
                 border: "1px solid",
-                borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
+                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.06)",
+                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.85)" : "rgba(255, 255, 255, 0.9)",
                 boxShadow:
                   mode === "dark"
-                    ? "0 8px 32px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)"
+                    ? "0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)"
                     : "0 8px 32px 0 rgba(31, 38, 135, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.8)",
                 transition: "border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease",
               },
@@ -224,26 +233,26 @@ export default function ThemeRegistry({ children }) {
             styleOverrides: {
               root: {
                 "& .MuiOutlinedInput-root": {
-                  borderRadius: "10px",
+                  borderRadius: "8px",
                   backgroundColor:
-                    mode === "dark" ? "rgba(15, 23, 42, 0.5)" : "rgba(255, 255, 255, 0.6)",
+                    mode === "dark" ? "#080c17" : "rgba(255, 255, 255, 0.8)",
                   backdropFilter: "blur(8px)",
                   WebkitBackdropFilter: "blur(8px)",
                   transition: "all 0.2s ease",
                   "& fieldset": {
-                    borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.1)",
+                    borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.12)",
                   },
                   "&:hover fieldset": {
-                    borderColor: mode === "dark" ? "rgba(56, 189, 248, 0.4)" : "rgba(2, 132, 199, 0.4)",
+                    borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
                   },
                   "&.Mui-focused": {
                     boxShadow:
                       mode === "dark"
-                        ? "0 0 0 3px rgba(56, 189, 248, 0.2)"
-                        : "0 0 0 3px rgba(2, 132, 199, 0.15)",
+                        ? "0 0 0 3px rgba(59, 130, 246, 0.2)"
+                        : "0 0 0 3px rgba(37, 99, 235, 0.15)",
                   },
                   "&.Mui-focused fieldset": {
-                    borderColor: mode === "dark" ? "#38bdf8" : "#0284c7",
+                    borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
                     borderWidth: "1px",
                   },
                 },
@@ -255,25 +264,25 @@ export default function ThemeRegistry({ children }) {
               tooltip: {
                 backdropFilter: "blur(12px)",
                 WebkitBackdropFilter: "blur(12px)",
-                backgroundColor: mode === "dark" ? "rgba(15, 23, 42, 0.9)" : "rgba(30, 41, 59, 0.95)",
+                backgroundColor: mode === "dark" ? "#0f172a" : "rgba(30, 41, 59, 0.95)",
                 border: "1px solid",
-                borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(255, 255, 255, 0.2)",
-                borderRadius: "8px",
+                borderColor: mode === "dark" ? "#1e293b" : "rgba(255, 255, 255, 0.2)",
+                borderRadius: "6px",
                 fontSize: "0.75rem",
-                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.25)",
+                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.35)",
               },
             },
           },
           MuiDialog: {
             styleOverrides: {
               paper: {
-                borderRadius: "16px",
+                borderRadius: "14px",
                 border: "1px solid",
-                borderColor: mode === "dark" ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.08)",
+                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.08)",
                 backdropFilter: "blur(24px)",
                 WebkitBackdropFilter: "blur(24px)",
-                backgroundColor: mode === "dark" ? "rgba(15, 23, 42, 0.85)" : "rgba(255, 255, 255, 0.9)",
-                boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.5)",
+                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.95)" : "rgba(255, 255, 255, 0.95)",
+                boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.6)",
               },
             },
           },
@@ -286,7 +295,7 @@ export default function ThemeRegistry({ children }) {
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        {/* Ambient floating glow decorative blobs */}
+        {/* Ambient Dark Slate Background Canvas */}
         <div className="ambient-glow-wrapper" aria-hidden="true">
           <div className="ambient-orb-1" />
           <div className="ambient-orb-2" />

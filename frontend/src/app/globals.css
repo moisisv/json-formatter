@@ -25,30 +25,30 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Dark Mode Ambient Aurora Glows */
+/* Dark Mode Ambient Anosys Deep Obsidian */
 body[data-theme="dark"],
 .dark-theme-bg {
-  background-color: #090b10;
+  background-color: #060811;
   background-image: 
-    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
-    radial-gradient(at 90% 10%, rgba(139, 92, 246, 0.14) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-    radial-gradient(at 80% 90%, rgba(20, 184, 166, 0.1) 0px, transparent 50%),
-    radial-gradient(at 10% 90%, rgba(59, 130, 246, 0.12) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 45%),
+    radial-gradient(at 100% 0%, rgba(30, 41, 59, 0.15) 0px, transparent 40%),
+    radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.2) 0px, transparent 60%),
+    radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.06) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(15, 23, 42, 0.3) 0px, transparent 50%);
   background-attachment: fixed;
-  color: #f1f5f9;
+  color: #ffffff;
 }
 
-/* Light Mode Ambient Pearl Glows */
+/* Light Mode Ambient Canvas */
 body[data-theme="light"],
 .light-theme-bg {
   background-color: #f8fafc;
   background-image: 
-    radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
-    radial-gradient(at 90% 10%, rgba(167, 139, 250, 0.09) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(99, 102, 241, 0.05) 0px, transparent 50%),
-    radial-gradient(at 80% 90%, rgba(45, 212, 191, 0.07) 0px, transparent 50%),
-    radial-gradient(at 10% 90%, rgba(96, 165, 250, 0.08) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.06) 0px, transparent 50%),
+    radial-gradient(at 90% 10%, rgba(226, 232, 240, 0.5) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(241, 245, 249, 0.5) 0px, transparent 50%),
+    radial-gradient(at 80% 90%, rgba(37, 99, 235, 0.04) 0px, transparent 50%),
+    radial-gradient(at 10% 90%, rgba(203, 213, 225, 0.5) 0px, transparent 50%);
   background-attachment: fixed;
   color: #0f172a;
 }
@@ -67,38 +67,38 @@ body[data-theme="light"],
 
 .ambient-orb-1 {
   position: absolute;
-  top: -10%;
-  right: 15%;
-  width: 450px;
-  height: 450px;
+  top: -15%;
+  right: 10%;
+  width: 550px;
+  height: 550px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.18) 0%, rgba(139, 92, 246, 0) 70%);
-  filter: blur(40px);
-  animation: floatOrb 20s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0) 70%);
+  filter: blur(50px);
+  animation: floatOrb 22s ease-in-out infinite alternate;
 }
 
 .ambient-orb-2 {
   position: absolute;
-  bottom: -5%;
-  left: 10%;
-  width: 500px;
-  height: 500px;
+  bottom: -10%;
+  left: 5%;
+  width: 600px;
+  height: 600px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 70%);
-  filter: blur(40px);
-  animation: floatOrb2 25s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(30, 41, 59, 0.18) 0%, rgba(30, 41, 59, 0) 70%);
+  filter: blur(50px);
+  animation: floatOrb2 28s ease-in-out infinite alternate;
 }
 
 @keyframes floatOrb {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-40px, 30px) scale(1.08); }
-  100% { transform: translate(30px, -20px) scale(0.95); }
+  50% { transform: translate(-30px, 20px) scale(1.05); }
+  100% { transform: translate(20px, -15px) scale(0.96); }
 }
 
 @keyframes floatOrb2 {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30px, -40px) scale(1.05); }
-  100% { transform: translate(-20px, 30px) scale(0.92); }
+  50% { transform: translate(25px, -30px) scale(1.04); }
+  100% { transform: translate(-15px, 20px) scale(0.95); }
 }
 
 /* Monospace font styling */
@@ -106,7 +106,7 @@ code, kbd, samp, pre, .font-mono {
   font-family: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, 'Courier New', monospace !important;
 }
 
-/* Premium Ultra-Slim Scrollbars */
+/* Precision Ultra-Slim Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -117,27 +117,27 @@ code, kbd, samp, pre, .font-mono {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.6);
   border-radius: 9999px;
-  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   transition: background 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(59, 130, 246, 0.5);
 }
 
 /* Selection highlight */
 ::selection {
-  background: rgba(56, 189, 248, 0.3);
-  color: inherit;
+  background: rgba(37, 99, 235, 0.35);
+  color: #ffffff;
 }
 
 /* Glassmorphism utility helpers */
 .glass-panel {
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid #1e293b;
 }
 
 /* Live Pulse Animation */

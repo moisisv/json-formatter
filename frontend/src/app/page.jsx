@@ -186,36 +186,36 @@ export default function Home() {
         component="main"
         sx={{
           flexGrow: 1,
-          p: { xs: 2.5, sm: 3.5, md: 5 },
+          p: { xs: 2.5, sm: 3.5, md: 4.5 },
           maxWidth: "100%",
           overflowX: "hidden",
           position: "relative",
           zIndex: 1,
         }}
       >
-        {/* Floating Glass Header Bar */}
+        {/* Floating Header Bar */}
         <Box
           sx={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            mb: 4,
+            mb: 3.5,
             p: { xs: 2, sm: 2.5 },
-            borderRadius: "14px",
+            borderRadius: "12px",
             bgcolor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(15, 23, 42, 0.65)"
-                : "rgba(255, 255, 255, 0.8)",
+                ? "rgba(11, 15, 28, 0.9)"
+                : "rgba(255, 255, 255, 0.85)",
             backdropFilter: "blur(20px) saturate(180%)",
             WebkitBackdropFilter: "blur(20px) saturate(180%)",
             border: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.08)"
-                : "rgba(15, 23, 42, 0.06)",
+                ? "#1e293b"
+                : "rgba(15, 23, 42, 0.08)",
             boxShadow: (theme) =>
               theme.palette.mode === "dark"
-                ? "0 8px 32px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)"
+                ? "0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)"
                 : "0 8px 32px 0 rgba(31, 38, 135, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.9)",
           }}
         >
@@ -227,20 +227,21 @@ export default function Home() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 44,
-                height: 44,
-                borderRadius: "10px",
+                width: 42,
+                height: 42,
+                borderRadius: "8px",
                 background: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "linear-gradient(135deg, #38bdf8 0%, #6366f1 100%)"
-                    : "linear-gradient(135deg, #0284c7 0%, #4f46e5 100%)",
+                    ? "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)"
+                    : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
                 boxShadow: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "0 4px 16px 0 rgba(56, 189, 248, 0.4)"
-                    : "0 4px 16px 0 rgba(2, 132, 199, 0.35)",
+                    ? "0 4px 16px 0 rgba(37, 99, 235, 0.4)"
+                    : "0 4px 16px 0 rgba(37, 99, 235, 0.3)",
+                border: "1px solid rgba(255, 255, 255, 0.15)",
               }}
             >
-              <AutoAwesome sx={{ color: "#ffffff", fontSize: 24 }} />
+              <AutoAwesome sx={{ color: "#ffffff", fontSize: 22 }} />
             </Box>
 
             <Box>
@@ -251,12 +252,7 @@ export default function Home() {
                     fontWeight: 800,
                     letterSpacing: "-0.03em",
                     fontSize: { xs: "1.25rem", sm: "1.5rem" },
-                    background: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%)"
-                        : "linear-gradient(135deg, #0f172a 0%, #334155 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
+                    color: "text.primary",
                   }}
                 >
                   DevSuite
@@ -267,12 +263,7 @@ export default function Home() {
                     fontWeight: 800,
                     letterSpacing: "-0.03em",
                     fontSize: { xs: "1.25rem", sm: "1.5rem" },
-                    background: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "linear-gradient(135deg, #38bdf8 0%, #a78bfa 100%)"
-                        : "linear-gradient(135deg, #0284c7 0%, #7c3aed 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
+                    color: "primary.main",
                   }}
                 >
                   Toolkit
@@ -280,7 +271,7 @@ export default function Home() {
                 <SharedChip
                   label="PRO"
                   size="small"
-                  color="secondary"
+                  color="primary"
                   sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }}
                 />
               </Box>
@@ -314,54 +305,54 @@ export default function Home() {
               <IconButton
                 onClick={colorMode.toggleColorMode}
                 sx={{
-                  borderRadius: "10px",
-                  p: 1.2,
+                  borderRadius: "8px",
+                  p: 1.1,
                   border: "1px solid",
                   borderColor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(255, 255, 255, 0.1)"
-                      : "rgba(15, 23, 42, 0.08)",
+                      ? "#1e293b"
+                      : "rgba(15, 23, 42, 0.12)",
                   bgcolor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(255, 255, 255, 0.04)"
+                      ? "#080c17"
                       : "rgba(15, 23, 42, 0.03)",
                   transition: "all 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
                   "&:hover": {
                     bgcolor: (theme) => theme.palette.action.hover,
-                    transform: "rotate(15deg) scale(1.05)",
+                    borderColor: "primary.main",
                   },
                 }}
               >
                 {theme.palette.mode === "dark" ? (
                   <Brightness7 sx={{ color: "#fbbf24", fontSize: 20 }} />
                 ) : (
-                  <Brightness4 sx={{ color: "#6366f1", fontSize: 20 }} />
+                  <Brightness4 sx={{ color: "#2563eb", fontSize: 20 }} />
                 )}
               </IconButton>
             </Tooltip>
           </Box>
         </Box>
 
-        {/* Navigation Tabs (Glassy Segmented Control) */}
+        {/* Navigation Tabs (Anosys Pill Segmented Control) */}
         <Box
           sx={{
-            mb: 3.5,
-            p: 0.75,
-            borderRadius: "12px",
+            mb: 3,
+            p: 0.6,
+            borderRadius: "10px",
             bgcolor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(15, 23, 42, 0.5)"
-                : "rgba(241, 245, 249, 0.7)",
+                ? "#080c17"
+                : "rgba(241, 245, 249, 0.8)",
             backdropFilter: "blur(16px)",
             WebkitBackdropFilter: "blur(16px)",
             border: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.06)"
-                : "rgba(15, 23, 42, 0.06)",
+                ? "#1e293b"
+                : "rgba(15, 23, 42, 0.08)",
             boxShadow: (theme) =>
               theme.palette.mode === "dark"
-                ? "inset 0 1px 2px 0 rgba(0, 0, 0, 0.3)"
+                ? "inset 0 1px 3px 0 rgba(0, 0, 0, 0.4)"
                 : "inset 0 1px 2px 0 rgba(0, 0, 0, 0.04)",
           }}
         >
@@ -372,55 +363,56 @@ export default function Home() {
             scrollButtons="auto"
             allowScrollButtonsMobile
             sx={{
-              minHeight: 44,
+              minHeight: 40,
               "& .MuiTabs-indicator": {
                 display: "none",
               },
               "& .MuiTab-root": {
                 textTransform: "none",
-                borderRadius: "8px",
-                minHeight: "38px",
-                py: 0.85,
-                px: 2.2,
+                borderRadius: "6px",
+                minHeight: "36px",
+                py: 0.75,
+                px: 2,
                 mr: 0.5,
                 fontWeight: 600,
-                fontSize: "0.85rem",
+                fontSize: "0.835rem",
                 letterSpacing: "0.01em",
                 color: "text.secondary",
                 transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                 display: "flex",
                 flexDirection: "row",
-                gap: 1,
+                gap: 0.85,
                 alignItems: "center",
                 "& .MuiSvgIcon-root": {
-                  fontSize: 18,
+                  fontSize: 17,
                   mb: "0 !important",
-                  transition: "transform 0.2s ease",
+                  transition: "color 0.2s ease, transform 0.2s ease",
                 },
                 "&.Mui-selected": {
                   bgcolor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(56, 189, 248, 0.18)"
-                      : "rgba(2, 132, 199, 0.12)",
-                  color: "primary.main",
+                      ? "#141e33"
+                      : "#ffffff",
+                  color: (theme) =>
+                    theme.palette.mode === "dark" ? "#ffffff" : "#2563eb",
                   border: "1px solid",
                   borderColor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? alpha(theme.palette.primary.main, 0.4)
-                      : alpha(theme.palette.primary.main, 0.3),
+                      ? "rgba(59, 130, 246, 0.4)"
+                      : "rgba(37, 99, 235, 0.3)",
                   boxShadow: (theme) =>
                     theme.palette.mode === "dark"
-                      ? `0 2px 10px 0 ${alpha(theme.palette.primary.main, 0.25)}, inset 0 1px 0 0 rgba(255, 255, 255, 0.15)`
-                      : `0 2px 8px 0 ${alpha(theme.palette.primary.main, 0.18)}, inset 0 1px 0 0 rgba(255, 255, 255, 0.8)`,
+                      ? "0 2px 8px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)"
+                      : "0 2px 6px 0 rgba(0, 0, 0, 0.08)",
                   "& .MuiSvgIcon-root": {
-                    transform: "scale(1.1)",
+                    transform: "scale(1.05)",
                     color: "primary.main",
                   },
                 },
                 "&:hover": {
                   bgcolor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(255, 255, 255, 0.05)"
+                      ? "rgba(255, 255, 255, 0.04)"
                       : "rgba(15, 23, 42, 0.04)",
                   color: "text.primary",
                 },

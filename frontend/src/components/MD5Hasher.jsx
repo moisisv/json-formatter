@@ -150,17 +150,19 @@ export default function MD5Hasher() {
           sx={{
             mt: 3,
             p: 2.5,
-            borderRadius: "10px",
+            borderRadius: "8px",
             border: "1px solid",
             borderColor: (theme) =>
               output.startsWith("Error:")
                 ? theme.palette.error.main
-                : (theme) => alpha(theme.palette.primary.main, 0.3),
+                : theme.palette.mode === "dark"
+                ? "#1e293b"
+                : "rgba(37, 99, 235, 0.3)",
             bgcolor: (theme) =>
               output.startsWith("Error:")
                 ? alpha(theme.palette.error.main, 0.08)
                 : theme.palette.mode === "dark"
-                ? "rgba(11, 15, 25, 0.6)"
+                ? "#080c17"
                 : "rgba(255, 255, 255, 0.6)",
             backdropFilter: "blur(12px)",
           }}

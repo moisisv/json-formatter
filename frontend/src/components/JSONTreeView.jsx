@@ -106,14 +106,14 @@ export default function JSONTreeView({ parsedJson }) {
           borderBottom: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.08)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.08)",
         }}
       >
         <Box display="flex" alignItems="center" gap={1.5}>
           <Box display="flex" alignItems="center" gap={1}>
             <AccountTree color="primary" />
-            <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, fontSize: "1rem", color: "text.primary" }}>
               Interactive JSON Tree
             </Typography>
           </Box>
@@ -144,19 +144,19 @@ export default function JSONTreeView({ parsedJson }) {
           border: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(255, 255, 255, 0.08)"
+              ? "#1e293b"
               : "rgba(15, 23, 42, 0.08)",
-          borderRadius: "10px",
+          borderRadius: "8px",
           bgcolor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(11, 15, 25, 0.75)"
+              ? "#080c17"
               : "rgba(255, 255, 255, 0.75)",
           backdropFilter: "blur(12px)",
           overflowX: "auto",
           maxHeight: "560px",
           boxShadow: (theme) =>
             theme.palette.mode === "dark"
-              ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.3)"
+              ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.4)"
               : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.03)",
           "&::-webkit-scrollbar": {
             width: "6px",

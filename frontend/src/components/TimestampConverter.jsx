@@ -131,20 +131,20 @@ export default function TimestampConverter() {
         sx={{
           p: { xs: 2, sm: 3 },
           mb: 4,
-          borderRadius: "12px",
+          borderRadius: "8px",
           bgcolor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(15, 23, 42, 0.55)"
+              ? "#080c17"
               : "rgba(241, 245, 249, 0.8)",
           backdropFilter: "blur(16px)",
           border: "1px solid",
           borderColor: (theme) =>
             theme.palette.mode === "dark"
-              ? alpha(theme.palette.primary.main, 0.25)
-              : alpha(theme.palette.primary.main, 0.2),
+              ? "#1e293b"
+              : "rgba(37, 99, 235, 0.2)",
           boxShadow: (theme) =>
             theme.palette.mode === "dark"
-              ? `0 8px 24px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)`
+              ? `0 4px 20px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)`
               : `0 8px 24px 0 rgba(31, 38, 135, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.8)`,
         }}
       >
@@ -162,14 +162,14 @@ export default function TimestampConverter() {
               variant="caption"
               color="text.secondary"
               display="block"
-              sx={{ fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+              sx={{ fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
             >
               EPOCH MILLISECONDS (13 DIGITS)
             </Typography>
             <Box display="flex" alignItems="center" gap={1} mt={0.5}>
               <Typography
                 variant="h5"
-                fontWeight={700}
+                fontWeight={800}
                 sx={{
                   fontFamily: "'JetBrains Mono', monospace",
                   color: "primary.main",
@@ -189,7 +189,7 @@ export default function TimestampConverter() {
             </Box>
           </Box>
 
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" } }} />
+          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: "#1e293b" }} />
 
           {/* Seconds */}
           <Box>
@@ -197,17 +197,18 @@ export default function TimestampConverter() {
               variant="caption"
               color="text.secondary"
               display="block"
-              sx={{ fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+              sx={{ fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
             >
               EPOCH SECONDS (10 DIGITS)
             </Typography>
             <Box display="flex" alignItems="center" gap={1} mt={0.5}>
               <Typography
                 variant="h5"
-                fontWeight={700}
+                fontWeight={800}
                 sx={{
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: { xs: "1.1rem", sm: "1.3rem" },
+                  color: "text.primary",
                 }}
               >
                 {seconds || "Loading..."}
@@ -223,7 +224,7 @@ export default function TimestampConverter() {
             </Box>
           </Box>
 
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" } }} />
+          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" }, borderColor: "#1e293b" }} />
 
           {/* Action */}
           <SharedButton
@@ -239,7 +240,7 @@ export default function TimestampConverter() {
       </Box>
 
       {/* Converter Form */}
-      <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5, fontSize: "0.95rem" }}>
+      <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5, fontSize: "0.95rem" }}>
         Convert Timestamp to Date
       </Typography>
 
@@ -269,7 +270,7 @@ export default function TimestampConverter() {
             onClick={() => handleConvert()}
             disabled={!input}
             startIcon={<AccessTime />}
-            sx={{ height: 50 }}
+            sx={{ height: 48 }}
           >
             Convert
           </SharedButton>
@@ -278,7 +279,7 @@ export default function TimestampConverter() {
 
       {/* Quick Offset Shortcuts */}
       <Box display="flex" alignItems="center" gap={1} mt={2} flexWrap="wrap">
-        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mr: 0.5 }}>
+        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, mr: 0.5 }}>
           Quick Offsets:
         </Typography>
         <SharedButton variant="outlined" size="small" onClick={() => handleOffset(-24)}>
@@ -315,16 +316,16 @@ export default function TimestampConverter() {
           ) : (
             <Box
               sx={{
-                borderRadius: "12px",
+                borderRadius: "8px",
                 border: "1px solid",
                 borderColor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(255, 255, 255, 0.08)"
+                    ? "#1e293b"
                     : "rgba(15, 23, 42, 0.08)",
                 overflow: "hidden",
                 bgcolor: (theme) =>
                   theme.palette.mode === "dark"
-                    ? "rgba(11, 15, 25, 0.6)"
+                    ? "#080c17"
                     : "rgba(255, 255, 255, 0.6)",
                 backdropFilter: "blur(16px)",
               }}
@@ -336,12 +337,12 @@ export default function TimestampConverter() {
                   py: 1.5,
                   bgcolor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(56, 189, 248, 0.1)"
-                      : "rgba(2, 132, 199, 0.08)",
+                      ? "rgba(59, 130, 246, 0.1)"
+                      : "rgba(37, 99, 235, 0.08)",
                   borderBottom: "1px solid",
                   borderColor: (theme) =>
                     theme.palette.mode === "dark"
-                      ? "rgba(255, 255, 255, 0.08)"
+                      ? "#1e293b"
                       : "rgba(15, 23, 42, 0.08)",
                   display: "flex",
                   alignItems: "center",
@@ -351,7 +352,7 @@ export default function TimestampConverter() {
                 <Typography
                   variant="caption"
                   sx={{
-                    fontWeight: 700,
+                    fontWeight: 800,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                     color: "primary.main",
@@ -363,7 +364,7 @@ export default function TimestampConverter() {
                 <SharedChip
                   label={formatRelativeTime(convertedDate)}
                   size="small"
-                  color="secondary"
+                  color="neutral"
                 />
               </Box>
 
@@ -380,13 +381,13 @@ export default function TimestampConverter() {
                     borderBottom: "1px solid",
                     borderColor: (theme) =>
                       theme.palette.mode === "dark"
-                        ? "rgba(255, 255, 255, 0.06)"
+                        ? "#1e293b"
                         : "rgba(15, 23, 42, 0.06)",
                   }}
                 >
                   <Box display="flex" alignItems="center" gap={1.25} sx={{ minWidth: 150 }}>
-                    <Public fontSize="small" color="primary" />
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
+                    <Public fontSize="small" sx={{ color: "primary.main" }} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary" }}>
                       ISO 8601 (UTC)
                     </Typography>
                   </Box>
@@ -396,7 +397,7 @@ export default function TimestampConverter() {
                       flex: 1,
                       wordBreak: "break-word",
                       fontFamily: "'JetBrains Mono', monospace",
-                      fontWeight: 600,
+                      fontWeight: 700,
                       color: "primary.main",
                     }}
                   >
@@ -422,17 +423,17 @@ export default function TimestampConverter() {
                     borderBottom: "1px solid",
                     borderColor: (theme) =>
                       theme.palette.mode === "dark"
-                        ? "rgba(255, 255, 255, 0.06)"
+                        ? "#1e293b"
                         : "rgba(15, 23, 42, 0.06)",
                   }}
                 >
                   <Box display="flex" alignItems="center" gap={1.25} sx={{ minWidth: 150 }}>
-                    <Today fontSize="small" color="secondary" />
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
+                    <Today fontSize="small" sx={{ color: "warning.main" }} />
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary" }}>
                       Local Format
                     </Typography>
                   </Box>
-                  <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-word", fontWeight: 500 }}>
+                  <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-word", fontWeight: 600 }}>
                     {convertedDate.toLocaleString()}
                   </Typography>
                 </Box>

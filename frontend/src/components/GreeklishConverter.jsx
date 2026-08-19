@@ -186,24 +186,24 @@ export default function GreeklishConverter() {
           sx={{
             p: 2.5,
             mb: 3,
-            borderRadius: "12px",
+            borderRadius: "8px",
             bgcolor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(15, 23, 42, 0.55)"
+                ? "#080c17"
                 : "rgba(241, 245, 249, 0.8)",
             backdropFilter: "blur(16px)",
             border: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? alpha(theme.palette.primary.main, 0.25)
-                : alpha(theme.palette.primary.main, 0.2),
+                ? "#1e293b"
+                : "rgba(37, 99, 235, 0.2)",
           }}
         >
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={{ xs: 2, sm: 4 }}
             alignItems={{ xs: "flex-start", sm: "center" }}
-            divider={<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" } }} />}
+            divider={<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: "#1e293b" }} />}
             flexWrap="wrap"
             useFlexGap
           >
@@ -212,13 +212,13 @@ export default function GreeklishConverter() {
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+                sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
               >
                 AI PROVIDER
               </Typography>
               <Box display="flex" alignItems="center" gap={1} mt={0.5}>
                 <Psychology color="primary" fontSize="small" />
-                <Typography variant="h6" sx={{ fontWeight: 700, textTransform: "capitalize", fontSize: "1rem" }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, textTransform: "capitalize", fontSize: "1rem" }}>
                   {stats.provider ? stats.provider.replace("-", " ") : "OpenRouter"}
                 </Typography>
               </Box>
@@ -229,14 +229,14 @@ export default function GreeklishConverter() {
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+                sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
               >
                 MODEL
               </Typography>
               <Typography
                 variant="body2"
                 sx={{
-                  fontWeight: 600,
+                  fontWeight: 700,
                   fontFamily: "'JetBrains Mono', monospace",
                   color: "primary.main",
                   mt: 0.5,
@@ -252,13 +252,13 @@ export default function GreeklishConverter() {
                 <Typography
                   variant="caption"
                   color="text.secondary"
-                  sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+                  sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
                 >
                   TOKENS COMPUTED
                 </Typography>
                 <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-                  <Token color="secondary" fontSize="small" />
-                  <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+                  <Token sx={{ color: "warning.main" }} fontSize="small" />
+                  <Typography variant="h6" sx={{ fontWeight: 800, fontSize: "1rem" }}>
                     {stats.usage.total_tokens ?? (stats.usage.prompt_tokens + stats.usage.completion_tokens) ?? 0}
                   </Typography>
                 </Box>
@@ -273,15 +273,15 @@ export default function GreeklishConverter() {
         <Box
           sx={{
             p: 2.5,
-            borderRadius: "10px",
+            borderRadius: "8px",
             border: "1px solid",
             borderColor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(255, 255, 255, 0.08)"
+                ? "#1e293b"
                 : "rgba(15, 23, 42, 0.08)",
             bgcolor: (theme) =>
               theme.palette.mode === "dark"
-                ? "rgba(11, 15, 25, 0.6)"
+                ? "#080c17"
                 : "rgba(255, 255, 255, 0.6)",
             backdropFilter: "blur(12px)",
           }}

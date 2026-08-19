@@ -18,18 +18,18 @@ export default function SharedTextField({
       {...props}
       sx={{
         "& .MuiOutlinedInput-root": {
-          borderRadius: "10px",
+          borderRadius: "8px",
           transition: "all 0.2s ease",
           bgcolor: (theme) =>
             theme.palette.mode === "dark"
-              ? "rgba(15, 23, 42, 0.45)"
-              : "rgba(255, 255, 255, 0.65)",
+              ? "#080c17"
+              : "rgba(255, 255, 255, 0.8)",
           backdropFilter: "blur(12px)",
           WebkitBackdropFilter: "blur(12px)",
         },
         "& .MuiInputLabel-root": {
           fontSize: "0.875rem",
-          fontWeight: 500,
+          fontWeight: 600,
         },
         "& .MuiOutlinedInput-input": {
           fontSize: "0.9375rem",
