@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Box,
   Drawer,
@@ -12,17 +12,51 @@ import {
   Typography,
   IconButton,
   Tooltip,
+  InputAdornment,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { ChevronLeft, ChevronRight, DeleteOutline, History } from "@mui/icons-material";
+import {
+  ChevronLeft,
+  ChevronRight,
+  DeleteOutline,
+  History,
+  Search,
+  ContentCopy,
+  Check,
+  Restore,
+  Code,
+  Close,
+} from "@mui/icons-material";
 import SharedButton from "./SharedButton";
 import SharedDialog from "./SharedDialog";
+import SharedTextField from "./SharedTextField";
+import SharedChip from "./SharedChip";
 
-export default function HistoryDrawer({ history = [], onRestore, onClearHistory }) {
+export default function HistoryDrawer({ history = [], onRestore, onClearHistory, onDeleteItem }) {
   const [collapsed, setCollapsed] = useState(false);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [copiedId, setCopiedId] = useState(null);
 
-  const drawerWidth = collapsed ? 60 : 280;
+  const drawerWidth = collapsed ? 68 : 300;
+
+  const filteredHistory = useMemo(() => {
+    if (!searchQuery.trim()) return history;
+    const q = searchQuery.toLowerCase();
+    return history.filter(
+      (entry) =>
+        entry.json.toLowerCase().includes(q) ||
+        new Date(entry.id).toLocaleString().toLowerCase().includes(q)
+    );
+  }, [history, searchQuery]);
+
+  const handleCopySnippet = (e, entry) => {
+    e.stopPropagation();
+    navigator.clipboard.writeText(entry.json).then(() => {
+      setCopiedId(entry.id);
+      setTimeout(() => setCopiedId(null), 1500);
+    });
+  };
 
   return (
     <>
@@ -31,17 +65,30 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory 
         sx={{
           width: drawerWidth,
           flexShrink: 0,
-          transition: "width 0.2s ease-in-out",
+          transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
           [`& .MuiDrawer-paper`]: {
             width: drawerWidth,
             boxSizing: "border-box",
-            transition: "width 0.2s ease-in-out",
+            transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
             borderRight: "1px solid",
-            borderColor: (theme) => theme.palette.divider,
-            bgcolor: (theme) => theme.palette.background.default,
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(255, 255, 255, 0.08)"
+                : "rgba(15, 23, 42, 0.08)",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(11, 14, 20, 0.75)"
+                : "rgba(255, 255, 255, 0.8)",
+            backdropFilter: "blur(24px) saturate(180%)",
+            WebkitBackdropFilter: "blur(24px) saturate(180%)",
+            boxShadow: (theme) =>
+              theme.palette.mode === "dark"
+                ? "4px 0 24px 0 rgba(0, 0, 0, 0.35)"
+                : "4px 0 24px 0 rgba(31, 38, 135, 0.04)",
             display: "flex",
             flexDirection: "column",
             overflowX: "hidden",
+            zIndex: 1200,
           },
         }}
       >
@@ -53,73 +100,156 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory 
             alignItems: "center",
             justifyContent: collapsed ? "center" : "space-between",
             height: 64,
+            borderBottom: "1px solid",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(255, 255, 255, 0.06)"
+                : "rgba(15, 23, 42, 0.06)",
           }}
         >
           {!collapsed && (
-            <Box display="flex" alignItems="center" gap={1}>
-              <History color="primary" />
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+            <Box display="flex" alignItems="center" gap={1.25}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 32,
+                  height: 32,
+                  borderRadius: "8px",
+                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                  color: "primary.main",
+                  border: "1px solid",
+                  borderColor: (theme) => alpha(theme.palette.primary.main, 0.25),
+                }}
+              >
+                <History fontSize="small" />
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "0.95rem" }}>
                 History
               </Typography>
+              {history.length > 0 && (
+                <SharedChip
+                  label={history.length}
+                  size="small"
+                  color="primary"
+                  sx={{ height: 20, fontSize: "0.68rem" }}
+                />
+              )}
             </Box>
           )}
 
-          <IconButton
-            onClick={() => setCollapsed(!collapsed)}
-            sx={{
-              transform: collapsed ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.2s",
-            }}
-          >
-            <ChevronLeft />
-          </IconButton>
+          <Tooltip title={collapsed ? "Expand sidebar" : "Collapse sidebar"} placement="right">
+            <IconButton
+              size="small"
+              onClick={() => setCollapsed(!collapsed)}
+              sx={{
+                borderRadius: "8px",
+                border: "1px solid",
+                borderColor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "rgba(255, 255, 255, 0.08)"
+                    : "rgba(15, 23, 42, 0.08)",
+                bgcolor: (theme) =>
+                  theme.palette.mode === "dark"
+                    ? "rgba(255, 255, 255, 0.04)"
+                    : "rgba(15, 23, 42, 0.02)",
+                "&:hover": {
+                  bgcolor: (theme) => theme.palette.action.hover,
+                },
+              }}
+            >
+              {collapsed ? <ChevronRight fontSize="small" /> : <ChevronLeft fontSize="small" />}
+            </IconButton>
+          </Tooltip>
         </Box>
 
-        <Divider />
+        {/* Filter Search Field */}
+        {!collapsed && history.length > 3 && (
+          <Box sx={{ px: 2, pt: 2, pb: 1 }}>
+            <SharedTextField
+              placeholder="Search history..."
+              size="small"
+              margin="none"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search fontSize="small" sx={{ color: "text.secondary" }} />
+                  </InputAdornment>
+                ),
+                endAdornment: searchQuery ? (
+                  <InputAdornment position="end">
+                    <IconButton size="small" onClick={() => setSearchQuery("")}>
+                      <Close fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: "0.8125rem",
+                  height: 36,
+                },
+              }}
+            />
+          </Box>
+        )}
 
-        {/* Clear History Button */}
-        {!collapsed && (
-          <Box sx={{ p: 2 }}>
+        {/* Clear History Trigger */}
+        {!collapsed && history.length > 0 && (
+          <Box sx={{ px: 2, py: 1.5 }}>
             <SharedButton
               variant="outlined"
               color="error"
               size="small"
               fullWidth
-              disabled={history.length === 0}
               startIcon={<DeleteOutline />}
               onClick={() => setClearDialogOpen(true)}
+              sx={{
+                fontSize: "0.75rem",
+                py: 0.6,
+                borderColor: (theme) => alpha(theme.palette.error.main, 0.3),
+                "&:hover": {
+                  borderColor: "error.main",
+                  bgcolor: (theme) => alpha(theme.palette.error.main, 0.08),
+                },
+              }}
             >
-              Clear History
+              Clear All ({history.length})
             </SharedButton>
           </Box>
         )}
 
-        {collapsed && (
+        {collapsed && history.length > 0 && (
           <Box sx={{ p: 1, display: "flex", justifyContent: "center" }}>
-            <Tooltip title="Clear History" placement="right">
-              <span>
-                <IconButton
-                  color="error"
-                  disabled={history.length === 0}
-                  onClick={() => setClearDialogOpen(true)}
-                  size="small"
-                >
-                  <DeleteOutline />
-                </IconButton>
-              </span>
+            <Tooltip title={`Clear ${history.length} entries`} placement="right">
+              <IconButton
+                color="error"
+                onClick={() => setClearDialogOpen(true)}
+                size="small"
+                sx={{
+                  border: "1px solid",
+                  borderColor: (theme) => alpha(theme.palette.error.main, 0.2),
+                }}
+              >
+                <DeleteOutline fontSize="small" />
+              </IconButton>
             </Tooltip>
           </Box>
         )}
 
-        <Divider />
+        <Divider sx={{ opacity: 0.6 }} />
 
         {/* History List */}
         <Box
           sx={{
             flex: 1,
             overflowY: "auto",
+            p: collapsed ? 0.75 : 1.5,
             "&::-webkit-scrollbar": {
-              width: "6px",
+              width: "5px",
             },
             "&::-webkit-scrollbar-thumb": {
               backgroundColor: (theme) => alpha(theme.palette.text.disabled, 0.2),
@@ -127,68 +257,158 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory 
             },
           }}
         >
-          <List dense sx={{ p: 0 }}>
-            {history.map((entry) => (
-              <ListItem key={entry.id} disablePadding>
+          <List dense sx={{ p: 0, display: "flex", flexDirection: "column", gap: 1 }}>
+            {filteredHistory.map((entry) => (
+              <ListItem key={entry.id} disablePadding sx={{ display: "block" }}>
                 <ListItemButton
                   onClick={() => onRestore(entry.json)}
                   sx={{
-                    px: collapsed ? 1.5 : 2,
-                    py: 1.5,
-                    borderBottom: "1px solid",
-                    borderColor: (theme) => alpha(theme.palette.divider, 0.5),
-                    transition: "background-color 0.15s ease, color 0.15s ease",
+                    px: collapsed ? 1 : 1.75,
+                    py: 1.25,
+                    borderRadius: "8px",
+                    border: "1px solid",
+                    borderColor: (theme) =>
+                      theme.palette.mode === "dark"
+                        ? "rgba(255, 255, 255, 0.06)"
+                        : "rgba(15, 23, 42, 0.06)",
+                    bgcolor: (theme) =>
+                      theme.palette.mode === "dark"
+                        ? "rgba(15, 23, 42, 0.4)"
+                        : "rgba(255, 255, 255, 0.6)",
+                    backdropFilter: "blur(8px)",
+                    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
                     "&:hover": {
-                      bgcolor: (theme) => theme.palette.action.hover,
-                      "& .MuiListItemText-primary": {
-                        color: (theme) => theme.palette.primary.main,
+                      bgcolor: (theme) =>
+                        theme.palette.mode === "dark"
+                          ? "rgba(56, 189, 248, 0.12)"
+                          : "rgba(2, 132, 199, 0.08)",
+                      borderColor: (theme) => alpha(theme.palette.primary.main, 0.4),
+                      transform: "translateY(-1px)",
+                      boxShadow: (theme) =>
+                        `0 4px 12px 0 ${alpha(theme.palette.primary.main, 0.15)}`,
+                      "& .item-actions": {
+                        opacity: 1,
                       },
                     },
                   }}
                 >
                   {collapsed ? (
                     <Tooltip
-                      title={`Restore from ${new Date(entry.id).toLocaleTimeString()}`}
+                      title={`Restore JSON from ${new Date(entry.id).toLocaleTimeString()}`}
                       placement="right"
                     >
-                      <Box sx={{ display: "flex", width: "100%", justifyContent: "center" }}>
-                        <History fontSize="small" />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          width: "100%",
+                          justifyContent: "center",
+                          color: "primary.main",
+                        }}
+                      >
+                        <Code fontSize="small" />
                       </Box>
                     </Tooltip>
                   ) : (
-                    <ListItemText
-                      primary={new Date(entry.id).toLocaleString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit",
-                      })}
-                      primaryTypographyProps={{
-                        variant: "caption",
-                        fontWeight: 600,
-                        color: "text.primary",
-                      }}
-                      secondary={entry.json.replace(/\s+/g, " ").substring(0, 45) + "..."}
-                      secondaryTypographyProps={{
-                        variant: "caption",
-                        color: "text.secondary",
-                        style: {
+                    <Box sx={{ width: "100%" }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          mb: 0.5,
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontWeight: 600,
+                            color: "text.primary",
+                            fontSize: "0.75rem",
+                          }}
+                        >
+                          {new Date(entry.id).toLocaleString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </Typography>
+                        <Box
+                          className="item-actions"
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                            opacity: 0.7,
+                            transition: "opacity 0.15s ease",
+                          }}
+                        >
+                          <Tooltip title="Copy snippet" placement="top">
+                            <IconButton
+                              size="small"
+                              onClick={(e) => handleCopySnippet(e, entry)}
+                              sx={{ p: 0.25 }}
+                            >
+                              {copiedId === entry.id ? (
+                                <Check fontSize="inherit" color="success" />
+                              ) : (
+                                <ContentCopy fontSize="inherit" />
+                              )}
+                            </IconButton>
+                          </Tooltip>
+                        </Box>
+                      </Box>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "text.secondary",
+                          fontFamily: "monospace",
+                          fontSize: "0.72rem",
                           textOverflow: "ellipsis",
                           overflow: "hidden",
                           whiteSpace: "nowrap",
                           display: "block",
-                        },
-                      }}
-                    />
+                          bgcolor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "rgba(0, 0, 0, 0.25)"
+                              : "rgba(0, 0, 0, 0.04)",
+                          p: 0.5,
+                          borderRadius: "4px",
+                          border: "1px solid",
+                          borderColor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "rgba(255, 255, 255, 0.04)"
+                              : "rgba(0, 0, 0, 0.04)",
+                        }}
+                      >
+                        {entry.json.replace(/\s+/g, " ").substring(0, 42)}
+                        {entry.json.length > 42 ? "..." : ""}
+                      </Typography>
+                    </Box>
                   )}
                 </ListItemButton>
               </ListItem>
             ))}
 
-            {history.length === 0 && !collapsed && (
-              <Box sx={{ p: 3, textAlign: "center", color: "text.disabled" }}>
-                <Typography variant="body2">No format history yet.</Typography>
+            {filteredHistory.length === 0 && !collapsed && (
+              <Box
+                sx={{
+                  p: 4,
+                  textAlign: "center",
+                  color: "text.disabled",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 1.5,
+                }}
+              >
+                <Code sx={{ fontSize: 36, opacity: 0.4 }} />
+                <Typography variant="body2" sx={{ fontSize: "0.8125rem" }}>
+                  {searchQuery ? "No matching entries" : "No format history yet"}
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Formatted JSON will automatically appear here
+                </Typography>
               </Box>
             )}
           </List>
@@ -200,7 +420,7 @@ export default function HistoryDrawer({ history = [], onRestore, onClearHistory 
         open={clearDialogOpen}
         title="Clear Format History?"
         content="Are you sure you want to clear your local format history? This action cannot be undone."
-        confirmText="Clear All"
+        confirmText="Clear All History"
         confirmColor="error"
         onClose={() => setClearDialogOpen(false)}
         onConfirm={() => {

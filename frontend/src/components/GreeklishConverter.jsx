@@ -1,12 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
-import { Box, Typography, Stack, Divider, Paper } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Stack,
+  Divider,
+  IconButton,
+  Tooltip,
+} from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { Translate, Check, ContentCopy } from "@mui/icons-material";
+import {
+  Translate,
+  Check,
+  ContentCopy,
+  AutoAwesome,
+  Clear,
+  Psychology,
+  Token,
+} from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
+import SharedChip from "./SharedChip";
+
+const SAMPLE_GREEKLISH = "Kalimera se olous! Pos pate simera? Elpizo ola na einai teleia kai i efarmogi na sas voithaei.";
 
 export default function GreeklishConverter() {
   const [input, setInput] = useState("");
@@ -58,27 +76,79 @@ export default function GreeklishConverter() {
     });
   };
 
+  const handleLoadSample = () => {
+    setInput(SAMPLE_GREEKLISH);
+  };
+
   return (
-    <SharedCard sx={{ p: 4 }}>
-      <Typography variant="h5" sx={{ fontWeight: 600, mb: 1 }}>
-        Greeklish to Greek Translator
-      </Typography>
+    <SharedCard sx={{ p: { xs: 2.5, sm: 4 } }}>
+      {/* Header */}
+      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1} flexWrap="wrap" gap={1}>
+        <Box display="flex" alignItems="center" gap={1.25}>
+          <Translate color="primary" />
+          <Typography variant="h5" sx={{ fontWeight: 700 }}>
+            Greeklish to Greek AI Translator
+          </Typography>
+        </Box>
+        <SharedChip
+          label="AI Neural Engine"
+          color="secondary"
+          size="small"
+          dot
+          sx={{ height: 22, fontSize: "0.7rem" }}
+        />
+      </Box>
+
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Convert text written in Greeklish (Latin/English characters) into correct Greek script with proper accents and spelling using an AI agent.
+        Convert phonetically written Greeklish (Latin/English characters) into grammatically accurate Greek script with proper accents (τόνους) and orthography.
       </Typography>
 
-      <SharedTextField
-        label="Input Greeklish Text"
-        multiline
-        minRows={5}
-        maxRows={10}
-        placeholder="Type whatever you want in Greeklish (e.g., 'kalimera, ti kaneis? pos eisai?')..."
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        disabled={loading}
-      />
+      {/* Input Box */}
+      <Box sx={{ position: "relative", mb: 2 }}>
+        <SharedTextField
+          label="Greeklish Input Text"
+          multiline
+          minRows={5}
+          maxRows={10}
+          placeholder="Type whatever you want in Greeklish (e.g., 'kalimera, ti kaneis? pos eisai?')..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          disabled={loading}
+          margin="none"
+        />
+        <Box
+          sx={{
+            position: "absolute",
+            top: 24,
+            right: 12,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          {input ? (
+            <>
+              <SharedChip label={`${input.length} chars`} size="small" color="primary" />
+              <IconButton size="small" onClick={() => setInput("")} disabled={loading}>
+                <Clear fontSize="small" />
+              </IconButton>
+            </>
+          ) : (
+            <SharedButton
+              variant="outlined"
+              size="small"
+              startIcon={<AutoAwesome />}
+              onClick={handleLoadSample}
+              sx={{ py: 0.25, fontSize: "0.75rem" }}
+            >
+              Sample
+            </SharedButton>
+          )}
+        </Box>
+      </Box>
 
-      <Box display="flex" justifyContent="flex-end" gap={2} mt={2} mb={4}>
+      {/* Action Button */}
+      <Box display="flex" justifyContent="flex-end" alignItems="center" mb={3}>
         <SharedButton
           variant="contained"
           color="primary"
@@ -86,115 +156,176 @@ export default function GreeklishConverter() {
           disabled={!input.trim()}
           loading={loading}
           startIcon={<Translate />}
+          sx={{ px: 3.5 }}
         >
-          Translate to Greek
+          Translate to Greek Script
         </SharedButton>
       </Box>
 
+      {/* Error Panel */}
       {error && (
         <Box
           sx={{
-            mt: 2,
-            mb: 2,
+            mb: 3,
             p: 2,
-            bgcolor: (theme) => alpha(theme.palette.error.main, 0.12),
-            borderRadius: "6px",
+            bgcolor: (theme) => alpha(theme.palette.error.main, 0.1),
+            borderRadius: "10px",
             border: "1px solid",
             borderColor: "error.main",
           }}
         >
-          <Typography variant="body2" color="error">
+          <Typography variant="body2" color="error" fontWeight={600}>
             {error}
           </Typography>
         </Box>
       )}
 
+      {/* AI Stats Banner */}
       {output && stats && (
-        <Paper
-          elevation={0}
+        <Box
           sx={{
-            p: 3,
-            mb: 4,
-            borderRadius: 2,
-            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
-            border: (theme) => `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+            p: 2.5,
+            mb: 3,
+            borderRadius: "12px",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(15, 23, 42, 0.55)"
+                : "rgba(241, 245, 249, 0.8)",
+            backdropFilter: "blur(16px)",
+            border: "1px solid",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? alpha(theme.palette.primary.main, 0.25)
+                : alpha(theme.palette.primary.main, 0.2),
           }}
         >
           <Stack
-            direction="row"
-            spacing={4}
-            divider={<Divider orientation="vertical" flexItem />}
-            alignItems="center"
+            direction={{ xs: "column", sm: "row" }}
+            spacing={{ xs: 2, sm: 4 }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            divider={<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" } }} />}
             flexWrap="wrap"
             useFlexGap
-            rowGap={2}
           >
+            {/* Provider */}
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
-                PROVIDER
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+              >
+                AI PROVIDER
               </Typography>
-              <Typography variant="h5" sx={{ fontWeight: 600, textTransform: "capitalize" }}>
-                {stats.provider ? stats.provider.replace("-", " ") : "N/A"}
-              </Typography>
+              <Box display="flex" alignItems="center" gap={1} mt={0.5}>
+                <Psychology color="primary" fontSize="small" />
+                <Typography variant="h6" sx={{ fontWeight: 700, textTransform: "capitalize", fontSize: "1rem" }}>
+                  {stats.provider ? stats.provider.replace("-", " ") : "OpenRouter"}
+                </Typography>
+              </Box>
             </Box>
+
+            {/* Model */}
             <Box>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+              >
                 MODEL
               </Typography>
-              <Typography variant="h5" sx={{ fontWeight: 600, fontFamily: "monospace" }}>
-                {stats.model || "N/A"}
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 600,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  color: "primary.main",
+                  mt: 0.5,
+                }}
+              >
+                {stats.model || "gemma-4-26b-a4b-it"}
               </Typography>
             </Box>
+
+            {/* Token Usage */}
             {stats.usage && (
               <Box>
-                <Typography variant="caption" color="text.secondary" sx={{ display: "block", fontWeight: 600 }}>
-                  TOKENS USED
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ display: "block", fontWeight: 700, letterSpacing: "0.05em", fontSize: "0.68rem" }}
+                >
+                  TOKENS COMPUTED
                 </Typography>
-                <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                  {stats.usage.total_tokens ?? (stats.usage.prompt_tokens + stats.usage.completion_tokens) ?? 0}
-                </Typography>
+                <Box display="flex" alignItems="center" gap={1} mt={0.5}>
+                  <Token color="secondary" fontSize="small" />
+                  <Typography variant="h6" sx={{ fontWeight: 700, fontSize: "1rem" }}>
+                    {stats.usage.total_tokens ?? (stats.usage.prompt_tokens + stats.usage.completion_tokens) ?? 0}
+                  </Typography>
+                </Box>
               </Box>
             )}
           </Stack>
-        </Paper>
+        </Box>
       )}
 
+      {/* Output View */}
       {output && (
-        <Box sx={{ mt: 2 }}>
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "text.secondary",
-              mb: 1,
-              display: "block",
-            }}
-          >
-            Greek Output
-          </Typography>
+        <Box
+          sx={{
+            p: 2.5,
+            borderRadius: "10px",
+            border: "1px solid",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(255, 255, 255, 0.08)"
+                : "rgba(15, 23, 42, 0.08)",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(11, 15, 25, 0.6)"
+                : "rgba(255, 255, 255, 0.6)",
+            backdropFilter: "blur(12px)",
+          }}
+        >
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 700,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+                fontSize: "0.72rem",
+              }}
+            >
+              Greek Translation Output
+            </Typography>
+            <SharedChip label={`${output.length} characters`} size="small" color="success" />
+          </Box>
+
           <SharedTextField
             value={output}
             multiline
             minRows={5}
-            maxRows={10}
+            maxRows={12}
             InputProps={{ readOnly: true }}
+            margin="none"
             sx={{
               "& .MuiInputBase-input": {
-                fontFamily: "monospace",
-                fontSize: "0.85rem",
+                fontSize: "0.95rem",
+                lineHeight: 1.6,
+                fontWeight: 500,
               },
             }}
           />
-          <Box display="flex" justifyContent="flex-end" mt={1.5}>
+
+          <Box display="flex" justifyContent="flex-end" mt={2}>
             <SharedButton
               variant="outlined"
               color="inherit"
               onClick={handleCopy}
               startIcon={copied ? <Check /> : <ContentCopy />}
             >
-              {copied ? "Copied!" : "Copy Result"}
+              {copied ? "Copied to Clipboard!" : "Copy Result"}
             </SharedButton>
           </Box>
         </Box>
