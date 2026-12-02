@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Box, Typography, Tooltip, ButtonGroup, Button } from "@mui/material";
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { Box, Typography, Tooltip } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -12,6 +12,7 @@ import {
   FormatQuote,
   Checklist,
   AutoAwesome,
+  Check,
   Clear,
 } from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
@@ -49,8 +50,50 @@ console.log("Result:", JSON.parse(decrypted));
 > "Simplicity is prerequisite for reliability." — Edsger W. Dijkstra
 `;
 
+/**
+ * Unescapes JSON string escape sequences (\n, \r\n, \r, \t, \", \\, \/, \uXXXX)
+ * in a single pass so pasted JSON string values render as proper Markdown.
+ */
+function unescapeJsonString(value) {
+  return value.replace(
+    /\\r\\n|\\([\\"/nrt]|u[0-9a-fA-F]{4})/g,
+    (match, escaped) => {
+      if (match === "\\r\\n") return "\n";
+      switch (escaped) {
+        case "n":
+          return "\n";
+        case "r":
+          return "\n";
+        case "t":
+          return "\t";
+        case '"':
+          return '"';
+        case "\\":
+          return "\\";
+        case "/":
+          return "/";
+        default:
+          if (escaped.startsWith("u")) {
+            return String.fromCharCode(parseInt(escaped.slice(1), 16));
+          }
+          return match;
+      }
+    }
+  );
+}
+
 export default function MarkdownPreviewer() {
   const [text, setText] = useState(SAMPLE_MARKDOWN);
+  const [unescaped, setUnescaped] = useState(false);
+  const feedbackTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   const wordCount = useMemo(() => {
     if (!text.trim()) return 0;
@@ -61,6 +104,19 @@ export default function MarkdownPreviewer() {
 
   const insertSnippet = (snippet) => {
     setText((prev) => (prev ? prev + "\n\n" + snippet : snippet));
+  };
+
+  const handleUnescapeJson = () => {
+    if (!text) return;
+    const fixed = unescapeJsonString(text);
+    if (fixed !== text) {
+      setText(fixed);
+      setUnescaped(true);
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+      feedbackTimerRef.current = setTimeout(() => setUnescaped(false), 1500);
+    }
   };
 
   return (
@@ -137,6 +193,20 @@ export default function MarkdownPreviewer() {
           >
             Quote
           </SharedButton>
+          <Tooltip title='Convert JSON escape sequences (\n, \", \t, \\) to real characters'>
+            <span>
+              <SharedButton
+                variant="outlined"
+                color={unescaped ? "success" : "primary"}
+                size="small"
+                startIcon={unescaped ? <Check /> : <AutoAwesome />}
+                onClick={handleUnescapeJson}
+                disabled={!text}
+              >
+                {unescaped ? "Unescaped!" : "Unescape JSON"}
+              </SharedButton>
+            </span>
+          </Tooltip>
           <SharedButton
             variant="outlined"
             color="inherit"
