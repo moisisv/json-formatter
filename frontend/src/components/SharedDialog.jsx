@@ -9,9 +9,11 @@ import {
   DialogActions,
   Box,
   Typography,
+  IconButton,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { WarningAmber, Close } from "@mui/icons-material";
 import SharedButton from "./SharedButton";
+import { UI_COLORS, LIGHT_COLORS, UI_RADIUS } from "../constants/designTokens";
 
 export default function SharedDialog({
   open,
@@ -26,6 +28,9 @@ export default function SharedDialog({
   icon,
   ...props
 }) {
+  const isDestructive = confirmColor === "error";
+  const resolvedIcon = icon || (isDestructive ? <WarningAmber fontSize="small" /> : null);
+
   return (
     <Dialog
       open={open}
@@ -33,48 +38,92 @@ export default function SharedDialog({
       slotProps={{
         backdrop: {
           sx: {
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
+            backdropFilter: "blur(4px)",
+            WebkitBackdropFilter: "blur(4px)",
+            backgroundColor: "rgba(0, 0, 0, 0.6)",
           },
         },
       }}
       PaperProps={{
         sx: {
-          borderRadius: "14px",
-          p: 1.5,
+          borderRadius: UI_RADIUS.surface,
           border: "1px solid",
           borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#1e293b"
-              : "rgba(15, 23, 42, 0.1)",
+            theme.palette.mode === "dark" ? UI_COLORS.border : LIGHT_COLORS.border,
           bgcolor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "rgba(11, 15, 28, 0.95)"
-              : "rgba(255, 255, 255, 0.95)",
-          backdropFilter: "blur(24px) saturate(180%)",
-          WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.05)",
+            theme.palette.mode === "dark" ? UI_COLORS.surface : LIGHT_COLORS.surface,
+          boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.55)",
           maxWidth: "460px",
           width: "100%",
+          overflow: "hidden",
         },
       }}
       {...props}
     >
       {title && (
-        <DialogTitle sx={{ px: 2.5, pt: 2, pb: 1, display: "flex", alignItems: "center", gap: 1.5 }}>
-          {icon && <Box sx={{ display: "flex", color: `${confirmColor}.main` }}>{icon}</Box>}
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            {title}
-          </Typography>
+        <DialogTitle
+          sx={{
+            px: 3,
+            pt: 2.5,
+            pb: 1.5,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 1.5,
+          }}
+        >
+          <Box display="flex" alignItems="center" gap={1.5}>
+            {resolvedIcon && (
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 36,
+                  height: 36,
+                  borderRadius: "9999px",
+                  flexShrink: 0,
+                  bgcolor: isDestructive
+                    ? "rgba(239, 68, 68, 0.1)"
+                    : "rgba(10, 143, 220, 0.12)",
+                  color: isDestructive ? "#EF4444" : "primary.main",
+                  border: "1px solid",
+                  borderColor: isDestructive
+                    ? "rgba(239, 68, 68, 0.2)"
+                    : "rgba(10, 143, 220, 0.25)",
+                }}
+              >
+                {resolvedIcon}
+              </Box>
+            )}
+            <Typography variant="h2" sx={{ fontWeight: 600, fontSize: "1.125rem" }}>
+              {title}
+            </Typography>
+          </Box>
+          <IconButton
+            size="small"
+            onClick={onClose}
+            aria-label="Close dialog"
+            sx={{
+              width: 32,
+              height: 32,
+              borderRadius: UI_RADIUS.control,
+              color: "text.secondary",
+              "&:hover": {
+                bgcolor: "rgba(100, 116, 139, 0.12)",
+              },
+            }}
+          >
+            <Close sx={{ fontSize: 16 }} />
+          </IconButton>
         </DialogTitle>
       )}
-      <DialogContent sx={{ px: 2.5, py: 1.5 }}>
+      <DialogContent sx={{ px: 3, py: 1.5 }}>
         {typeof content === "string" ? (
           <DialogContentText
             sx={{
               color: "text.secondary",
-              fontSize: "0.9375rem",
+              fontSize: "0.875rem",
               lineHeight: 1.6,
             }}
           >
@@ -84,13 +133,29 @@ export default function SharedDialog({
           content
         )}
       </DialogContent>
-      <DialogActions sx={{ px: 2.5, pt: 2, pb: 1.5, display: "flex", justifyContent: "flex-end", gap: 1.5 }}>
-        <SharedButton variant="outlined" color="inherit" onClick={onClose}>
+      <DialogActions
+        sx={{
+          px: 3,
+          py: 1.75,
+          mt: 1,
+          borderTop: "1px solid",
+          borderColor: "divider",
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark"
+              ? "rgba(255, 255, 255, 0.02)"
+              : "rgba(248, 250, 252, 0.7)",
+          display: "flex",
+          justifyContent: "flex-end",
+          gap: 1.25,
+        }}
+      >
+        <SharedButton variant="outlined" color="inherit" size="small" onClick={onClose}>
           {cancelText}
         </SharedButton>
         <SharedButton
           variant="contained"
           color={confirmColor}
+          size="small"
           loading={loading}
           onClick={onConfirm}
         >

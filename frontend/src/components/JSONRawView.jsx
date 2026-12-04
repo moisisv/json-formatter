@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Box, useTheme, CircularProgress, Typography, Tooltip, IconButton } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { Box, useTheme, CircularProgress, Tooltip } from "@mui/material";
 import Editor from "@monaco-editor/react";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
 import SharedChip from "./SharedChip";
+import SharedPageHeader from "./SharedPageHeader";
 import {
   Check,
   ContentCopy,
@@ -15,7 +15,14 @@ import {
   DataObject,
   DeleteSweep,
   AutoAwesome,
+  History,
 } from "@mui/icons-material";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  UI_RADIUS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
 const SAMPLE_JSON = JSON.stringify(
   {
@@ -30,20 +37,27 @@ const SAMPLE_JSON = JSON.stringify(
       { id: 5, name: "Markdown Live Previewer", ready: true },
       { id: 6, name: "Unix Epoch Converter", ready: true },
       { id: 7, name: "Text Difference Engine", ready: true },
-      { id: 8, name: "Greeklish AI Translator", ready: true }
+      { id: 8, name: "Greeklish AI Translator", ready: true },
     ],
     metadata: {
-      theme: "glassmorphism",
+      theme: "steel-blue",
       author: "moisisv",
       createdTimestamp: 1732467762000,
-      tags: ["modern", "classy", "glassy"]
-    }
+      tags: ["enterprise", "observability", "high-density"],
+    },
   },
   null,
   2
 );
 
-export default function JSONRawView({ jsonText, onChange, onFormat, loadingFormat }) {
+export default function JSONRawView({
+  jsonText,
+  onChange,
+  onFormat,
+  loadingFormat,
+  onOpenHistory,
+  historyCount = 0,
+}) {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const [copied, setCopied] = useState(false);
@@ -73,188 +87,186 @@ export default function JSONRawView({ jsonText, onChange, onFormat, loadingForma
       const parsed = JSON.parse(jsonText);
       onChange(JSON.stringify(parsed));
     } catch {
-      // If not strictly valid, basic whitespace compaction
       const minified = jsonText.replace(/\s+(?=(?:(?:[^"]*"){2})*[^"]*$)/g, "");
       onChange(minified);
     }
   };
 
-  const handleLoadSample = () => {
-    onChange(SAMPLE_JSON);
+  const handleEditorWillMount = (monaco) => {
+    monaco.editor.defineTheme("steel-blue-dark", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [],
+      colors: {
+        "editor.background": UI_COLORS.input,
+        "editor.foreground": UI_COLORS.text,
+        "editor.lineHighlightBackground": UI_COLORS.surface,
+        "editorLineNumber.foreground": UI_COLORS.textMuted,
+        "editorLineNumber.activeForeground": UI_COLORS.text,
+        "editor.selectionBackground": "#3568C444",
+        "editorCursor.foreground": UI_COLORS.interactive,
+      },
+    });
   };
-
-  const handleClear = () => {
-    onChange("");
-  };
-
-  if (!mounted) {
-    return (
-      <SharedCard
-        sx={{
-          height: "520px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <CircularProgress size={32} />
-      </SharedCard>
-    );
-  }
 
   return (
-    <SharedCard sx={{ p: { xs: 2, sm: 3 } }}>
-      {/* Top Glass Toolbar */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 1.5,
-          mb: 2,
-          pb: 1.5,
-          borderBottom: "1px solid",
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#1e293b"
-              : "rgba(15, 23, 42, 0.08)",
-        }}
-      >
-        <Box display="flex" alignItems="center" gap={1.5}>
-          <Box display="flex" alignItems="center" gap={1}>
-            <DataObject sx={{ color: "primary.main" }} />
-            <Typography variant="h6" sx={{ fontWeight: 800, fontSize: "1rem", color: "text.primary" }}>
-              Raw JSON Editor
-            </Typography>
-          </Box>
-          <SharedChip
-            label={`${lineCount} Lines`}
-            size="small"
-            color="primary"
-            sx={{ height: 22, fontSize: "0.68rem" }}
-          />
-          <SharedChip
-            label={`${charCount} Characters`}
-            size="small"
-            color="neutral"
-            sx={{ height: 22, fontSize: "0.68rem" }}
-          />
-        </Box>
-
-        <Box display="flex" alignItems="center" gap={1}>
-          <Tooltip title="Load sample JSON structure">
-            <span>
-              <SharedButton
-                variant="outlined"
-                color="primary"
-                size="small"
-                startIcon={<AutoAwesome />}
-                onClick={handleLoadSample}
-              >
-                Sample
-              </SharedButton>
-            </span>
-          </Tooltip>
-          <Tooltip title="Compact JSON by removing all whitespace">
-            <span>
+    <Box>
+      <SharedPageHeader
+        title="Raw JSON Formatter & Validator"
+        description="Paste, inspect, minify, or format JSON payloads with server-side validation and automatic history."
+        icon={<DataObject />}
+        actions={
+          <>
+            <SharedChip label={`${lineCount} Lines`} size="small" color="primary" />
+            <SharedChip label={`${charCount} Chars`} size="small" color="neutral" />
+            {historyCount > 0 && onOpenHistory && (
               <SharedButton
                 variant="outlined"
                 color="inherit"
-                size="small"
-                startIcon={<Compress />}
-                onClick={handleMinify}
-                disabled={!jsonText}
+                size="toolbar"
+                startIcon={<History sx={{ fontSize: 15 }} />}
+                onClick={onOpenHistory}
               >
-                Minify
+                History ({historyCount})
               </SharedButton>
-            </span>
-          </Tooltip>
-          <Tooltip title="Clear editor content">
-            <span>
-              <SharedButton
-                variant="outlined"
-                color="inherit"
-                size="small"
-                startIcon={<DeleteSweep />}
-                onClick={handleClear}
-                disabled={!jsonText}
-              >
-                Clear
-              </SharedButton>
-            </span>
-          </Tooltip>
-        </Box>
-      </Box>
+            )}
+          </>
+        }
+      />
 
-      {/* Editor Frame */}
-      <Box
-        sx={{
-          height: "480px",
-          border: "1px solid",
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#1e293b"
-              : "rgba(15, 23, 42, 0.08)",
-          borderRadius: "8px",
-          overflow: "hidden",
-          bgcolor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#080c17"
-              : "rgba(255, 255, 255, 0.8)",
-          boxShadow: (theme) =>
-            theme.palette.mode === "dark"
-              ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.5)"
-              : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.04)",
-          "& .monaco-editor": {
-            paddingTop: "8px",
-          },
-        }}
-      >
-        <Editor
-          height="100%"
-          defaultLanguage="json"
-          theme={isDark ? "vs-dark" : "light"}
-          value={jsonText}
-          onChange={(val) => onChange(val || "")}
-          options={{
-            minimap: { enabled: false },
-            fontSize: 13,
-            fontFamily: "'JetBrains Mono', monospace",
-            scrollBeyondLastLine: false,
-            wordWrap: "on",
-            automaticLayout: true,
-            tabSize: 2,
-            lineNumbersMinChars: 3,
-            renderLineHighlight: "all",
+      <SharedCard sx={{ p: { xs: 2, sm: 2.5 } }}>
+        {/* Compact Toolbar */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 1.5,
+            mb: 2,
+            pb: 1.5,
+            borderBottom: "1px solid",
+            borderColor: "divider",
           }}
-        />
-      </Box>
-
-      {/* Bottom Actions */}
-      <Box display="flex" justifyContent="flex-end" alignItems="center" gap={2} mt={2.5}>
-        <SharedButton
-          variant="outlined"
-          color="inherit"
-          onClick={handleCopy}
-          disabled={!jsonText}
-          startIcon={copied ? <Check /> : <ContentCopy />}
         >
-          {copied ? "Copied to Clipboard!" : "Copy JSON"}
-        </SharedButton>
+          <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+            <Tooltip title="Load sample JSON payload">
+              <span>
+                <SharedButton
+                  variant="outlined"
+                  color="primary"
+                  size="toolbar"
+                  startIcon={<AutoAwesome sx={{ fontSize: 15 }} />}
+                  onClick={() => onChange(SAMPLE_JSON)}
+                >
+                  Sample
+                </SharedButton>
+              </span>
+            </Tooltip>
+            <Tooltip title="Compact JSON by stripping whitespace">
+              <span>
+                <SharedButton
+                  variant="outlined"
+                  color="inherit"
+                  size="toolbar"
+                  startIcon={<Compress sx={{ fontSize: 15 }} />}
+                  onClick={handleMinify}
+                  disabled={!jsonText}
+                >
+                  Minify
+                </SharedButton>
+              </span>
+            </Tooltip>
+            <Tooltip title="Clear editor content">
+              <span>
+                <SharedButton
+                  variant="outlined"
+                  color="inherit"
+                  size="toolbar"
+                  startIcon={<DeleteSweep sx={{ fontSize: 15 }} />}
+                  onClick={() => onChange("")}
+                  disabled={!jsonText}
+                >
+                  Clear
+                </SharedButton>
+              </span>
+            </Tooltip>
+          </Box>
 
-        <SharedButton
-          variant="contained"
-          color="primary"
-          loading={loadingFormat}
-          onClick={onFormat}
-          disabled={!jsonText.trim()}
-          startIcon={<PlayArrow />}
-          sx={{ px: 3.5 }}
+          <Box display="flex" alignItems="center" gap={1.25}>
+            <SharedButton
+              variant="outlined"
+              color="inherit"
+              size="toolbar"
+              onClick={handleCopy}
+              disabled={!jsonText}
+              startIcon={copied ? <Check sx={{ fontSize: 15 }} /> : <ContentCopy sx={{ fontSize: 15 }} />}
+            >
+              {copied ? "Copied!" : "Copy JSON"}
+            </SharedButton>
+
+            <SharedButton
+              variant="contained"
+              color="primary"
+              size="toolbar"
+              loading={loadingFormat}
+              onClick={onFormat}
+              disabled={!jsonText.trim()}
+              startIcon={<PlayArrow sx={{ fontSize: 16 }} />}
+            >
+              Format & Validate
+            </SharedButton>
+          </Box>
+        </Box>
+
+        {/* Monaco Editor Frame */}
+        <Box
+          sx={{
+            height: 490,
+            border: "1px solid",
+            borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.border,
+            borderRadius: UI_RADIUS.control,
+            overflow: "hidden",
+            bgcolor: isDark ? UI_COLORS.input : LIGHT_COLORS.input,
+            "& .monaco-editor": {
+              paddingTop: "8px",
+            },
+          }}
         >
-          Format & Validate
-        </SharedButton>
-      </Box>
-    </SharedCard>
+          {!mounted ? (
+            <Box
+              sx={{
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CircularProgress size={28} />
+            </Box>
+          ) : (
+            <Editor
+              height="100%"
+              defaultLanguage="json"
+              beforeMount={handleEditorWillMount}
+              theme={isDark ? "steel-blue-dark" : "light"}
+              value={jsonText}
+              onChange={(val) => onChange(val || "")}
+              options={{
+                minimap: { enabled: false },
+                fontSize: 13,
+                fontFamily: FONT_FAMILIES.mono,
+                scrollBeyondLastLine: false,
+                wordWrap: "on",
+                automaticLayout: true,
+                tabSize: 2,
+                lineNumbersMinChars: 3,
+                renderLineHighlight: "all",
+              }}
+            />
+          )}
+        </Box>
+      </SharedCard>
+    </Box>
   );
 }

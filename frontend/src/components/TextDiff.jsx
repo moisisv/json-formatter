@@ -1,15 +1,27 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { Box, Typography, Grid, Tooltip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import { alpha } from "@mui/material/styles";
-import { CompareArrows, AutoAwesome, Clear, AddCircleOutline, RemoveCircleOutline } from "@mui/icons-material";
+import { Box, Typography, Grid } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import {
+  CompareArrows,
+  AutoAwesome,
+  Clear,
+  AddCircleOutline,
+  RemoveCircleOutline,
+} from "@mui/icons-material";
 import * as Diff from "diff";
 import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
 import SharedChip from "./SharedChip";
+import SharedPageHeader from "./SharedPageHeader";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  UI_RADIUS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
 const SAMPLE_TEXT_1 = `{
   "name": "DevSuite",
@@ -32,7 +44,7 @@ const SAMPLE_TEXT_2 = `{
     "text-diff",
     "greeklish-ai"
   ],
-  "theme": "glassmorphism"
+  "theme": "steel-blue"
 }`;
 
 export default function TextDiff() {
@@ -60,10 +72,6 @@ export default function TextDiff() {
     return { added, removed, unchanged };
   }, [diffResult]);
 
-  const handleCompare = () => {
-    setShouldCompare(true);
-  };
-
   const handleLoadSample = () => {
     setText1(SAMPLE_TEXT_1);
     setText2(SAMPLE_TEXT_2);
@@ -77,283 +85,242 @@ export default function TextDiff() {
   };
 
   return (
-    <SharedCard sx={{ p: { xs: 2.5, sm: 4 } }}>
-      {/* Header */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: 1.5,
-          mb: 2.5,
-          pb: 1.5,
-          borderBottom: "1px solid",
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#1e293b"
-              : "rgba(15, 23, 42, 0.08)",
-        }}
-      >
-        <Box display="flex" alignItems="center" gap={1.25}>
-          <CompareArrows color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: 800 }}>
-            Text & Code Diff Engine
-          </Typography>
-        </Box>
+    <Box>
+      <SharedPageHeader
+        title="Text & Code Diff Engine"
+        description="Compare two text blocks, JSON payloads, or code snippets side-by-side to highlight line-level deltas."
+        icon={<CompareArrows />}
+        actions={
+          <>
+            <SharedButton
+              variant="outlined"
+              color="primary"
+              size="toolbar"
+              startIcon={<AutoAwesome sx={{ fontSize: 15 }} />}
+              onClick={handleLoadSample}
+            >
+              Sample Diff
+            </SharedButton>
+            <SharedButton
+              variant="outlined"
+              color="inherit"
+              size="toolbar"
+              startIcon={<Clear sx={{ fontSize: 15 }} />}
+              onClick={handleClear}
+              disabled={!text1 && !text2}
+            >
+              Clear
+            </SharedButton>
+          </>
+        }
+      />
 
-        <Box display="flex" alignItems="center" gap={1}>
-          <SharedButton
-            variant="outlined"
-            size="small"
-            startIcon={<AutoAwesome />}
-            onClick={handleLoadSample}
-          >
-            Sample Diff
-          </SharedButton>
-          <SharedButton
-            variant="outlined"
-            color="inherit"
-            size="small"
-            startIcon={<Clear />}
-            onClick={handleClear}
-            disabled={!text1 && !text2}
-          >
-            Clear
-          </SharedButton>
-        </Box>
-      </Box>
-
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Compare two text blocks, JSON payloads, or code snippets side-by-side to highlight added, removed, and modified lines.
-      </Typography>
-
-      {/* Side-by-Side Input Grid */}
-      <Grid container spacing={2.5}>
-        <Grid item xs={12} md={6}>
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 800,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "text.secondary",
-              mb: 1,
-              display: "block",
-              fontSize: "0.72rem",
-            }}
-          >
-            Original Version (Baseline)
-          </Typography>
-          <SharedTextField
-            multiline
-            minRows={8}
-            maxRows={16}
-            placeholder="Paste original text or code here..."
-            value={text1}
-            onChange={(e) => {
-              setText1(e.target.value);
-              setShouldCompare(true);
-            }}
-            margin="none"
-            sx={{
-              "& .MuiInputBase-input": {
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.85rem",
-              },
-            }}
-          />
-        </Grid>
-
-        <Grid item xs={12} md={6}>
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 800,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "text.secondary",
-              mb: 1,
-              display: "block",
-              fontSize: "0.72rem",
-            }}
-          >
-            Modified Version (Target)
-          </Typography>
-          <SharedTextField
-            multiline
-            minRows={8}
-            maxRows={16}
-            placeholder="Paste modified text or code here..."
-            value={text2}
-            onChange={(e) => {
-              setText2(e.target.value);
-              setShouldCompare(true);
-            }}
-            margin="none"
-            sx={{
-              "& .MuiInputBase-input": {
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.85rem",
-              },
-            }}
-          />
-        </Grid>
-      </Grid>
-
-      {/* Compare Button */}
-      <Box display="flex" justifyContent="flex-end" mt={2.5} mb={3}>
-        <SharedButton
-          variant="contained"
-          color="primary"
-          onClick={handleCompare}
-          disabled={!text1 && !text2}
-          startIcon={<CompareArrows />}
-          sx={{ px: 3.5 }}
-        >
-          Compare Text
-        </SharedButton>
-      </Box>
-
-      {/* Diff Result View */}
-      {diffResult.length > 0 && (
-        <Box sx={{ mt: 3 }}>
-          {/* Stats Bar */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              flexWrap: "wrap",
-              gap: 1.5,
-              mb: 1.5,
-            }}
-          >
+      <SharedCard sx={{ p: { xs: 2, sm: 3 } }}>
+        {/* Side-by-Side Input Grid */}
+        <Grid container spacing={2.5}>
+          <Grid item xs={12} md={6}>
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 800,
-                letterSpacing: "0.08em",
+                fontWeight: 600,
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
                 color: "text.secondary",
+                mb: 1,
+                display: "block",
                 fontSize: "0.72rem",
               }}
             >
-              Diff Output
+              Original Version (Baseline)
             </Typography>
+            <SharedTextField
+              multiline
+              minRows={8}
+              maxRows={16}
+              placeholder="Paste original text or code here..."
+              value={text1}
+              onChange={(e) => {
+                setText1(e.target.value);
+                setShouldCompare(true);
+              }}
+              margin="none"
+              sx={{
+                "& .MuiInputBase-input": {
+                  fontFamily: FONT_FAMILIES.mono,
+                  fontSize: "0.84rem",
+                },
+              }}
+            />
+          </Grid>
 
-            <Box display="flex" alignItems="center" gap={1}>
-              <SharedChip
-                label={`+${diffStats.added} Additions`}
-                color="success"
-                size="small"
-                icon={<AddCircleOutline />}
-              />
-              <SharedChip
-                label={`-${diffStats.removed} Deletions`}
-                color="error"
-                size="small"
-                icon={<RemoveCircleOutline />}
-              />
-              <SharedChip
-                label={`${diffStats.unchanged} Unchanged`}
-                color="neutral"
-                size="small"
-              />
-            </Box>
-          </Box>
+          <Grid item xs={12} md={6}>
+            <Typography
+              variant="caption"
+              sx={{
+                fontWeight: 600,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                color: "text.secondary",
+                mb: 1,
+                display: "block",
+                fontSize: "0.72rem",
+              }}
+            >
+              Modified Version (Target)
+            </Typography>
+            <SharedTextField
+              multiline
+              minRows={8}
+              maxRows={16}
+              placeholder="Paste modified text or code here..."
+              value={text2}
+              onChange={(e) => {
+                setText2(e.target.value);
+                setShouldCompare(true);
+              }}
+              margin="none"
+              sx={{
+                "& .MuiInputBase-input": {
+                  fontFamily: FONT_FAMILIES.mono,
+                  fontSize: "0.84rem",
+                },
+              }}
+            />
+          </Grid>
+        </Grid>
 
-          {/* Diff Box */}
-          <Box
-            sx={{
-              p: 2,
-              border: "1px solid",
-              borderColor: (theme) =>
-                theme.palette.mode === "dark"
-                  ? "#1e293b"
-                  : "rgba(15, 23, 42, 0.08)",
-              borderRadius: "8px",
-              bgcolor: (theme) =>
-                theme.palette.mode === "dark"
-                  ? "#080c17"
-                  : "rgba(255, 255, 255, 0.75)",
-              backdropFilter: "blur(16px)",
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.8rem",
-              lineHeight: 1.6,
-              whiteSpace: "pre-wrap",
-              overflowY: "auto",
-              maxHeight: "520px",
-              boxShadow: (theme) =>
-                theme.palette.mode === "dark"
-                  ? "inset 0 2px 6px 0 rgba(0, 0, 0, 0.4)"
-                  : "inset 0 2px 6px 0 rgba(0, 0, 0, 0.03)",
-              "&::-webkit-scrollbar": {
-                width: "6px",
-                height: "6px",
-              },
-              "&::-webkit-scrollbar-thumb": {
-                backgroundColor: "#1e293b",
-                borderRadius: "3px",
-              },
-            }}
+        {/* Compare Button */}
+        <Box display="flex" justifyContent="flex-end" mt={2} mb={2.5}>
+          <SharedButton
+            variant="contained"
+            color="primary"
+            onClick={() => setShouldCompare(true)}
+            disabled={!text1 && !text2}
+            startIcon={<CompareArrows sx={{ fontSize: 17 }} />}
           >
-            {diffResult.map((part, index) => {
-              const color = part.added
-                ? theme.palette.success.main
-                : part.removed
-                ? theme.palette.error.main
-                : theme.palette.text.secondary;
+            Compare Text
+          </SharedButton>
+        </Box>
 
-              const bg = part.added
-                ? alpha(theme.palette.success.main, 0.12)
-                : part.removed
-                ? alpha(theme.palette.error.main, 0.12)
-                : "transparent";
+        {/* Diff Result View */}
+        {diffResult.length > 0 && (
+          <Box sx={{ mt: 2 }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 1.5,
+                mb: 1.5,
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                  fontSize: "0.72rem",
+                }}
+              >
+                Diff Output
+              </Typography>
 
-              const borderLeft = part.added
-                ? `3px solid ${theme.palette.success.main}`
-                : part.removed
-                ? `3px solid ${theme.palette.error.main}`
-                : `3px solid transparent`;
+              <Box display="flex" alignItems="center" gap={1} flexWrap="wrap">
+                <SharedChip
+                  label={`+${diffStats.added} Additions`}
+                  color="success"
+                  size="small"
+                  icon={<AddCircleOutline />}
+                />
+                <SharedChip
+                  label={`-${diffStats.removed} Deletions`}
+                  color="error"
+                  size="small"
+                  icon={<RemoveCircleOutline />}
+                />
+                <SharedChip
+                  label={`${diffStats.unchanged} Unchanged`}
+                  color="neutral"
+                  size="small"
+                />
+              </Box>
+            </Box>
 
-              const prefix = part.added ? "+ " : part.removed ? "- " : "  ";
+            <Box
+              className="custom-scrollbar"
+              sx={{
+                p: 2,
+                border: "1px solid",
+                borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.border,
+                borderRadius: UI_RADIUS.control,
+                bgcolor: isDark ? UI_COLORS.input : "#F8FAFC",
+                fontFamily: FONT_FAMILIES.mono,
+                fontSize: "0.8rem",
+                lineHeight: 1.6,
+                whiteSpace: "pre-wrap",
+                overflowY: "auto",
+                maxHeight: 500,
+              }}
+            >
+              {diffResult.map((part, index) => {
+                const color = part.added
+                  ? theme.palette.success.main
+                  : part.removed
+                  ? theme.palette.error.main
+                  : theme.palette.text.secondary;
 
-              return (
-                <Box
-                  key={index}
-                  component="span"
-                  sx={{
-                    color,
-                    bgcolor: bg,
-                    borderLeft,
-                    display: "block",
-                    pl: 1.5,
-                    py: 0.35,
-                    borderRadius: "2px",
-                    fontFamily: "inherit",
-                    position: "relative",
-                  }}
-                >
-                  <Typography
+                const bg = part.added
+                  ? alpha(theme.palette.success.main, 0.12)
+                  : part.removed
+                  ? alpha(theme.palette.error.main, 0.12)
+                  : "transparent";
+
+                const borderLeft = part.added
+                  ? `3px solid ${theme.palette.success.main}`
+                  : part.removed
+                  ? `3px solid ${theme.palette.error.main}`
+                  : "3px solid transparent";
+
+                const prefix = part.added ? "+ " : part.removed ? "- " : "  ";
+
+                return (
+                  <Box
+                    key={index}
                     component="span"
                     sx={{
-                      userSelect: "none",
-                      fontWeight: 700,
-                      opacity: 0.6,
-                      mr: 1,
+                      color,
+                      bgcolor: bg,
+                      borderLeft,
+                      display: "block",
+                      pl: 1.5,
+                      py: 0.25,
+                      borderRadius: "2px",
                       fontFamily: "inherit",
                     }}
                   >
-                    {prefix}
-                  </Typography>
-                  {part.value}
-                </Box>
-              );
-            })}
+                    <Typography
+                      component="span"
+                      sx={{
+                        userSelect: "none",
+                        fontWeight: 700,
+                        opacity: 0.65,
+                        mr: 1,
+                        fontFamily: "inherit",
+                      }}
+                    >
+                      {prefix}
+                    </Typography>
+                    {part.value}
+                  </Box>
+                );
+              })}
+            </Box>
           </Box>
-        </Box>
-      )}
-    </SharedCard>
+        )}
+      </SharedCard>
+    </Box>
   );
 }

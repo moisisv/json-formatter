@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Box, Button } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { UI_COLORS, LIGHT_COLORS, UI_RADIUS } from "../constants/designTokens";
 
 export default function SharedTabSelection({
   value,
@@ -14,27 +14,21 @@ export default function SharedTabSelection({
 }) {
   return (
     <Box
-      sx={{
-        display: "inline-flex",
-        p: 0.5,
-        borderRadius: "8px",
-        bgcolor: (theme) =>
-          theme.palette.mode === "dark"
-            ? "#080c17"
-            : "rgba(241, 245, 249, 0.8)",
-        backdropFilter: "blur(12px)",
-        WebkitBackdropFilter: "blur(12px)",
-        border: "1px solid",
-        borderColor: (theme) =>
-          theme.palette.mode === "dark"
-            ? "#1e293b"
-            : "rgba(15, 23, 42, 0.08)",
-        boxShadow: (theme) =>
-          theme.palette.mode === "dark"
-            ? "inset 0 1px 2px 0 rgba(0, 0, 0, 0.4)"
-            : "inset 0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-        ...sx,
-      }}
+      role="tablist"
+      sx={[
+        {
+          display: "inline-flex",
+          p: "4px",
+          gap: "2px",
+          borderRadius: UI_RADIUS.control,
+          bgcolor: (theme) =>
+            theme.palette.mode === "dark" ? UI_COLORS.raised : "#F1F5F9",
+          border: "1px solid",
+          borderColor: (theme) =>
+            theme.palette.mode === "dark" ? UI_COLORS.border : LIGHT_COLORS.border,
+        },
+        sx,
+      ]}
       {...props}
     >
       {options.map((opt) => {
@@ -42,57 +36,64 @@ export default function SharedTabSelection({
         return (
           <Button
             key={opt.value}
+            role="tab"
+            aria-selected={isSelected}
             variant="text"
             onClick={() => onChange(opt.value)}
             startIcon={opt.icon}
             sx={{
-              borderRadius: "6px",
-              px: size === "small" ? 1.75 : 2.25,
-              py: size === "small" ? 0.5 : 0.75,
-              fontWeight: 600,
-              fontSize: size === "small" ? "0.8125rem" : "0.875rem",
+              borderRadius: UI_RADIUS.control,
+              px: size === "small" ? 1.5 : 2,
+              py: size === "small" ? 0.5 : 0.65,
+              minHeight: size === "small" ? 28 : 32,
+              fontWeight: isSelected ? 600 : 500,
+              fontSize: size === "small" ? "0.75rem" : "0.875rem",
               textTransform: "none",
-              letterSpacing: "0.01em",
-              position: "relative",
-              transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+              transition: "background-color 150ms ease, color 150ms ease, box-shadow 150ms ease",
               bgcolor: (theme) =>
                 isSelected
                   ? theme.palette.mode === "dark"
-                    ? "#141e33"
-                    : "#ffffff"
+                    ? UI_COLORS.surface
+                    : "#FFFFFF"
                   : "transparent",
               color: (theme) =>
                 isSelected
                   ? theme.palette.mode === "dark"
-                    ? "#ffffff"
-                    : "#2563eb"
-                  : theme.palette.text.secondary,
-              border: "1px solid",
-              borderColor: (theme) =>
-                isSelected
-                  ? theme.palette.mode === "dark"
-                    ? "rgba(59, 130, 246, 0.4)"
-                    : "rgba(37, 99, 235, 0.3)"
-                  : "transparent",
+                    ? "#FFFFFF"
+                    : "#0F172A"
+                  : theme.palette.mode === "dark"
+                  ? UI_COLORS.textSecondary
+                  : "#64748B",
               boxShadow: (theme) =>
                 isSelected
                   ? theme.palette.mode === "dark"
-                    ? "0 2px 8px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)"
-                    : "0 2px 6px 0 rgba(0, 0, 0, 0.08)"
+                    ? "0 1px 2px rgba(0, 0, 0, 0.35)"
+                    : "0 1px 2px 0 rgba(0, 0, 0, 0.06)"
                   : "none",
               "& .MuiButton-startIcon": {
-                mr: 0.85,
-                color: isSelected ? "primary.main" : "inherit",
+                mr: 0.75,
+                color: (theme) =>
+                  isSelected
+                    ? theme.palette.mode === "dark"
+                      ? UI_COLORS.interactive
+                      : theme.palette.primary.main
+                    : "inherit",
               },
               "&:hover": {
                 bgcolor: (theme) =>
                   isSelected
                     ? theme.palette.mode === "dark"
-                      ? "#16223b"
-                      : "#ffffff"
-                    : theme.palette.action.hover,
+                      ? UI_COLORS.surface
+                      : "#FFFFFF"
+                    : theme.palette.mode === "dark"
+                    ? "rgba(255, 255, 255, 0.04)"
+                    : "rgba(15, 23, 42, 0.04)",
                 color: (theme) =>
-                  isSelected ? "#ffffff" : theme.palette.text.primary,
+                  isSelected
+                    ? theme.palette.mode === "dark"
+                      ? "#FFFFFF"
+                      : "#0F172A"
+                    : theme.palette.text.primary,
               },
             }}
           >

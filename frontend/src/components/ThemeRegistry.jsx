@@ -1,8 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useMemo } from "react";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { ThemeProvider, createTheme, alpha } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  SEMANTIC_COLORS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
 const ColorModeContext = createContext({
   mode: "dark",
@@ -11,17 +17,27 @@ const ColorModeContext = createContext({
 
 export const useColorMode = () => useContext(ColorModeContext);
 
+function applyThemeToDom(nextMode) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  if (nextMode === "dark") {
+    root.classList.add("dark");
+    root.classList.remove("light");
+  } else {
+    root.classList.remove("dark");
+    root.classList.add("light");
+  }
+  document.body.setAttribute("data-theme", nextMode);
+}
+
 export default function ThemeRegistry({ children }) {
   const [mode, setMode] = useState("dark");
 
   useEffect(() => {
     const savedMode = localStorage.getItem("theme_mode");
-    if (savedMode) {
-      setMode(savedMode);
-      document.body.setAttribute("data-theme", savedMode);
-    } else {
-      document.body.setAttribute("data-theme", "dark");
-    }
+    const initialMode = savedMode === "light" || savedMode === "dark" ? savedMode : "dark";
+    setMode(initialMode);
+    applyThemeToDom(initialMode);
   }, []);
 
   const colorMode = useMemo(
@@ -31,7 +47,7 @@ export default function ThemeRegistry({ children }) {
         setMode((prevMode) => {
           const nextMode = prevMode === "light" ? "dark" : "light";
           localStorage.setItem("theme_mode", nextMode);
-          document.body.setAttribute("data-theme", nextMode);
+          applyThemeToDom(nextMode);
           return nextMode;
         });
       },
@@ -39,267 +55,250 @@ export default function ThemeRegistry({ children }) {
     [mode]
   );
 
-  const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode,
-          primary: {
-            main: mode === "dark" ? "#3b82f6" : "#2563eb", // Electric Sapphire / Cobalt Blue
-            light: mode === "dark" ? "#60a5fa" : "#3b82f6",
-            dark: mode === "dark" ? "#1d4ed8" : "#1e40af",
-            contrastText: "#ffffff",
-          },
-          secondary: {
-            main: mode === "dark" ? "#ef4444" : "#dc2626", // Anosys Red / Crimson Accent
-            light: mode === "dark" ? "#f87171" : "#ef4444",
-            dark: mode === "dark" ? "#dc2626" : "#b91c1c",
-            contrastText: "#ffffff",
-          },
-          success: {
-            main: mode === "dark" ? "#10b981" : "#059669", // Emerald Rating Green
-            light: mode === "dark" ? "#34d399" : "#10b981",
-            dark: mode === "dark" ? "#059669" : "#047857",
-            contrastText: "#ffffff",
-          },
-          warning: {
-            main: mode === "dark" ? "#f59e0b" : "#d97706", // Amber Star Gold
-            light: mode === "dark" ? "#fbbf24" : "#f59e0b",
-            dark: mode === "dark" ? "#d97706" : "#b45309",
-            contrastText: "#ffffff",
-          },
-          error: {
-            main: mode === "dark" ? "#ef4444" : "#dc2626",
-            light: mode === "dark" ? "#f87171" : "#ef4444",
-            dark: mode === "dark" ? "#dc2626" : "#991b1b",
-          },
-          info: {
-            main: mode === "dark" ? "#60a5fa" : "#2563eb",
-            light: mode === "dark" ? "#93c5fd" : "#3b82f6",
-            dark: mode === "dark" ? "#2563eb" : "#1d4ed8",
-          },
-          background: {
-            default: mode === "dark" ? "#060811" : "#f8fafc",
-            paper: mode === "dark" ? "rgba(11, 15, 28, 0.9)" : "rgba(255, 255, 255, 0.9)",
-          },
-          divider: mode === "dark" ? "#1e293b" : "rgba(15, 23, 42, 0.08)",
-          text: {
-            primary: mode === "dark" ? "#ffffff" : "#0f172a",
-            secondary: mode === "dark" ? "#94a3b8" : "#475569",
-            disabled: mode === "dark" ? "#64748b" : "#94a3b8",
-          },
-          action: {
-            hover: mode === "dark" ? "rgba(255, 255, 255, 0.05)" : "rgba(15, 23, 42, 0.04)",
-            selected: mode === "dark" ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.1)",
+  const theme = useMemo(() => {
+    const isDark = mode === "dark";
+
+    return createTheme({
+      palette: {
+        mode,
+        primary: {
+          main: SEMANTIC_COLORS.primary,
+          light: SEMANTIC_COLORS.primaryLight,
+          dark: SEMANTIC_COLORS.primaryDark,
+          contrastText: "#FFFFFF",
+        },
+        secondary: {
+          main: SEMANTIC_COLORS.secondary,
+          light: "#33DFC5",
+          dark: "#00A68E",
+          contrastText: "#FFFFFF",
+        },
+        success: {
+          main: SEMANTIC_COLORS.success,
+          light: "#34D399",
+          dark: "#059669",
+          contrastText: "#FFFFFF",
+        },
+        warning: {
+          main: SEMANTIC_COLORS.warning,
+          light: "#FBBF24",
+          dark: "#D97706",
+          contrastText: "#FFFFFF",
+        },
+        error: {
+          main: SEMANTIC_COLORS.error,
+          light: "#F87171",
+          dark: "#DC2626",
+          contrastText: "#FFFFFF",
+        },
+        info: {
+          main: SEMANTIC_COLORS.info,
+          light: "#64B5F6",
+          dark: "#1976D2",
+          contrastText: "#FFFFFF",
+        },
+        background: {
+          default: isDark ? UI_COLORS.canvas : LIGHT_COLORS.canvas,
+          paper: isDark ? UI_COLORS.surface : LIGHT_COLORS.surface,
+        },
+        divider: isDark ? UI_COLORS.divider : LIGHT_COLORS.divider,
+        text: {
+          primary: isDark ? UI_COLORS.text : LIGHT_COLORS.text,
+          secondary: isDark ? UI_COLORS.textSecondary : LIGHT_COLORS.textSecondary,
+          disabled: isDark ? UI_COLORS.textMuted : LIGHT_COLORS.textMuted,
+        },
+        action: {
+          hover: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.04)",
+          selected: isDark ? "rgba(10, 143, 220, 0.18)" : "rgba(10, 143, 220, 0.10)",
+        },
+      },
+      shape: {
+        borderRadius: 8,
+      },
+      typography: {
+        fontFamily: FONT_FAMILIES.sans,
+        fontSize: 14,
+        h1: {
+          fontWeight: 700,
+          fontSize: "2rem",
+          lineHeight: 1.2,
+          letterSpacing: "-0.025em",
+        },
+        h2: {
+          fontWeight: 600,
+          fontSize: "1.25rem",
+          lineHeight: 1.35,
+          letterSpacing: "-0.02em",
+        },
+        h3: {
+          fontWeight: 600,
+          fontSize: "1rem",
+          lineHeight: 1.4,
+        },
+        h4: {
+          fontWeight: 500,
+          fontSize: "0.875rem",
+          lineHeight: 1.4,
+        },
+        h5: {
+          fontWeight: 600,
+          fontSize: "0.875rem",
+          lineHeight: 1.4,
+        },
+        h6: {
+          fontWeight: 600,
+          fontSize: "0.75rem",
+          lineHeight: 1.4,
+        },
+        body1: {
+          fontSize: "1rem",
+          lineHeight: 1.6,
+        },
+        body2: {
+          fontSize: "0.875rem",
+          lineHeight: 1.5,
+        },
+        caption: {
+          fontSize: "0.75rem",
+          lineHeight: 1.4,
+        },
+      },
+      components: {
+        MuiCssBaseline: {
+          styleOverrides: {
+            body: {
+              backgroundColor: isDark ? UI_COLORS.canvas : LIGHT_COLORS.canvas,
+              color: isDark ? UI_COLORS.text : LIGHT_COLORS.text,
+            },
           },
         },
-        shape: {
-          borderRadius: 8,
-        },
-        typography: {
-          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-          h3: {
-            fontWeight: 800,
-            fontSize: "1.875rem",
-            lineHeight: 1.25,
-            letterSpacing: "-0.03em",
-          },
-          h4: {
-            fontWeight: 800,
-            fontSize: "1.5rem",
-            lineHeight: 1.3,
-            letterSpacing: "-0.025em",
-          },
-          h5: {
-            fontWeight: 700,
-            fontSize: "1.25rem",
-            lineHeight: 1.35,
-            letterSpacing: "-0.02em",
-          },
-          h6: {
-            fontWeight: 700,
-            fontSize: "1rem",
-            lineHeight: 1.4,
-            letterSpacing: "-0.015em",
-          },
-          body1: {
-            fontSize: "0.9375rem",
-            lineHeight: 1.55,
-          },
-          body2: {
-            fontSize: "0.875rem",
-            lineHeight: 1.5,
-          },
-          caption: {
-            fontSize: "0.75rem",
-            lineHeight: 1.4,
-            letterSpacing: "0.02em",
+        MuiButton: {
+          styleOverrides: {
+            root: {
+              textTransform: "none",
+              borderRadius: "6px",
+              fontWeight: 500,
+              fontSize: "0.875rem",
+              lineHeight: 1.5,
+              transition:
+                "background-color 75ms ease-out, border-color 75ms ease-out, opacity 75ms ease-out, box-shadow 75ms ease-out, color 75ms ease-out",
+              "&:focus-visible": {
+                outline: `2px solid ${SEMANTIC_COLORS.primary}`,
+                outlineOffset: "2px",
+              },
+            },
+            containedPrimary: {
+              backgroundColor: UI_COLORS.primaryButton,
+              color: UI_COLORS.primaryButtonText,
+              boxShadow: isDark ? "none" : "0 1px 2px 0 rgba(0, 0, 0, 0.08)",
+              border: `1px solid ${isDark ? "rgba(125, 176, 242, 0.25)" : "transparent"}`,
+              "&:hover": {
+                backgroundColor: "#2C59AC",
+                boxShadow: isDark
+                  ? "0 4px 16px rgba(0, 0, 0, 0.4)"
+                  : "0 2px 6px rgba(53, 104, 196, 0.25)",
+              },
+            },
+            outlined: {
+              borderColor: isDark ? UI_COLORS.border : "rgba(0, 0, 0, 0.16)",
+              backgroundColor: isDark ? UI_COLORS.surface : "rgba(0, 0, 0, 0.04)",
+              color: isDark ? UI_COLORS.text : LIGHT_COLORS.text,
+              "&:hover": {
+                borderColor: isDark ? "#3E4E65" : "rgba(0, 0, 0, 0.28)",
+                backgroundColor: isDark ? UI_COLORS.raised : "rgba(0, 0, 0, 0.08)",
+              },
+            },
           },
         },
-        components: {
-          MuiCssBaseline: {
-            styleOverrides: {
-              body: {
-                transition: "background-color 0.25s ease, color 0.25s ease",
-              },
+        MuiPaper: {
+          styleOverrides: {
+            root: {
+              backgroundImage: "none",
             },
           },
-          MuiButton: {
-            styleOverrides: {
-              root: {
-                textTransform: "none",
-                borderRadius: "8px",
-                fontWeight: 600,
-                fontSize: "0.875rem",
-                letterSpacing: "0.01em",
-                transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                "&:hover": {
-                  transform: "translateY(-1px)",
-                },
-                "&:active": {
-                  transform: "translateY(0)",
-                },
-              },
-              containedPrimary: {
-                background:
-                  mode === "dark"
-                    ? "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)"
-                    : "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
-                boxShadow:
-                  mode === "dark"
-                    ? "0 4px 14px 0 rgba(37, 99, 235, 0.35)"
-                    : "0 4px 14px 0 rgba(37, 99, 235, 0.3)",
-                color: "#ffffff",
-                border: mode === "dark" ? "1px solid rgba(96, 165, 250, 0.3)" : "none",
-                "&:hover": {
-                  background:
-                    mode === "dark"
-                      ? "linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)"
-                      : "linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%)",
-                  boxShadow:
-                    mode === "dark"
-                      ? "0 6px 20px 0 rgba(37, 99, 235, 0.45)"
-                      : "0 6px 20px 0 rgba(37, 99, 235, 0.4)",
-                },
-              },
-              containedSecondary: {
-                background:
-                  mode === "dark"
-                    ? "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)"
-                    : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)",
-                boxShadow:
-                  mode === "dark"
-                    ? "0 4px 14px 0 rgba(239, 68, 68, 0.35)"
-                    : "0 4px 14px 0 rgba(220, 38, 38, 0.3)",
-                color: "#ffffff",
-                border: mode === "dark" ? "1px solid rgba(248, 113, 113, 0.3)" : "none",
-              },
-              outlined: {
-                backdropFilter: "blur(8px)",
-                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.15)",
-                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.5)" : "rgba(255, 255, 255, 0.5)",
-                "&:hover": {
-                  borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
-                  backgroundColor: mode === "dark" ? "rgba(59, 130, 246, 0.08)" : "rgba(37, 99, 235, 0.04)",
-                },
-              },
+        },
+        MuiCard: {
+          styleOverrides: {
+            root: {
+              borderRadius: "8px",
+              border: "1px solid",
+              borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.borderSubtle,
+              backgroundColor: isDark ? UI_COLORS.surface : LIGHT_COLORS.surface,
+              boxShadow: isDark ? "none" : "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
             },
           },
-          MuiPaper: {
-            styleOverrides: {
-              root: {
-                backgroundImage: "none",
-                backdropFilter: "blur(16px)",
-                WebkitBackdropFilter: "blur(16px)",
-              },
-            },
-          },
-          MuiCard: {
-            styleOverrides: {
-              root: {
-                borderRadius: "12px",
-                border: "1px solid",
-                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.06)",
-                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.85)" : "rgba(255, 255, 255, 0.9)",
-                boxShadow:
-                  mode === "dark"
-                    ? "0 8px 32px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)"
-                    : "0 8px 32px 0 rgba(31, 38, 135, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.8)",
-                transition: "border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease",
-              },
-            },
-          },
-          MuiTextField: {
-            styleOverrides: {
-              root: {
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: "8px",
-                  backgroundColor:
-                    mode === "dark" ? "#080c17" : "rgba(255, 255, 255, 0.8)",
-                  backdropFilter: "blur(8px)",
-                  WebkitBackdropFilter: "blur(8px)",
-                  transition: "all 0.2s ease",
-                  "& fieldset": {
-                    borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.12)",
-                  },
-                  "&:hover fieldset": {
-                    borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
-                  },
-                  "&.Mui-focused": {
-                    boxShadow:
-                      mode === "dark"
-                        ? "0 0 0 3px rgba(59, 130, 246, 0.2)"
-                        : "0 0 0 3px rgba(37, 99, 235, 0.15)",
-                  },
-                  "&.Mui-focused fieldset": {
-                    borderColor: mode === "dark" ? "#3b82f6" : "#2563eb",
-                    borderWidth: "1px",
-                  },
-                },
-              },
-            },
-          },
-          MuiTooltip: {
-            styleOverrides: {
-              tooltip: {
-                backdropFilter: "blur(12px)",
-                WebkitBackdropFilter: "blur(12px)",
-                backgroundColor: mode === "dark" ? "#0f172a" : "rgba(30, 41, 59, 0.95)",
-                border: "1px solid",
-                borderColor: mode === "dark" ? "#1e293b" : "rgba(255, 255, 255, 0.2)",
+        },
+        MuiTextField: {
+          styleOverrides: {
+            root: {
+              "& .MuiOutlinedInput-root": {
                 borderRadius: "6px",
-                fontSize: "0.75rem",
-                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.35)",
-              },
-            },
-          },
-          MuiDialog: {
-            styleOverrides: {
-              paper: {
-                borderRadius: "14px",
-                border: "1px solid",
-                borderColor: mode === "dark" ? "#1e293b" : "rgba(0, 0, 0, 0.08)",
-                backdropFilter: "blur(24px)",
-                WebkitBackdropFilter: "blur(24px)",
-                backgroundColor: mode === "dark" ? "rgba(11, 15, 28, 0.95)" : "rgba(255, 255, 255, 0.95)",
-                boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.6)",
+                backgroundColor: isDark ? UI_COLORS.input : LIGHT_COLORS.input,
+                transition: "border-color 150ms ease, box-shadow 150ms ease",
+                "& fieldset": {
+                  borderColor: isDark ? UI_COLORS.border : "#CBD5E1",
+                },
+                "&:hover fieldset": {
+                  borderColor: isDark ? "#43556E" : "#94A3B8",
+                },
+                "&.Mui-focused": {
+                  boxShadow: `0 0 0 2px ${alpha(SEMANTIC_COLORS.primary, 0.3)}`,
+                },
+                "&.Mui-focused fieldset": {
+                  borderColor: isDark ? UI_COLORS.interactive : SEMANTIC_COLORS.primary,
+                  borderWidth: "1px",
+                },
               },
             },
           },
         },
-      }),
-    [mode]
-  );
+        MuiTooltip: {
+          styleOverrides: {
+            tooltip: {
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              backgroundColor: isDark
+                ? "rgba(33, 43, 57, 0.95)"
+                : "rgba(255, 255, 255, 0.95)",
+              color: isDark ? UI_COLORS.text : "#1E293B",
+              border: "1px solid",
+              borderColor: isDark ? UI_COLORS.border : "rgba(226, 232, 240, 0.9)",
+              borderRadius: "6px",
+              fontSize: "11px",
+              fontWeight: 500,
+              padding: "6px 10px",
+              boxShadow: isDark
+                ? "0 4px 20px rgba(0, 0, 0, 0.5)"
+                : "0 4px 16px rgba(0, 0, 0, 0.12)",
+            },
+          },
+        },
+        MuiDialog: {
+          styleOverrides: {
+            paper: {
+              borderRadius: "8px",
+              border: "1px solid",
+              borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.border,
+              backgroundColor: isDark ? UI_COLORS.surface : LIGHT_COLORS.surface,
+              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+            },
+          },
+        },
+        MuiDivider: {
+          styleOverrides: {
+            root: {
+              borderColor: isDark ? UI_COLORS.divider : LIGHT_COLORS.divider,
+            },
+          },
+        },
+      },
+    });
+  }, [mode]);
 
   return (
     <ColorModeContext.Provider value={colorMode}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        {/* Ambient Dark Slate Background Canvas */}
-        <div className="ambient-glow-wrapper" aria-hidden="true">
-          <div className="ambient-orb-1" />
-          <div className="ambient-orb-2" />
-        </div>
         {children}
       </ThemeProvider>
     </ColorModeContext.Provider>

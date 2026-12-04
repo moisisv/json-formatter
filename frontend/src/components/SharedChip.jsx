@@ -2,13 +2,15 @@
 
 import React from "react";
 import { Chip, useTheme, Box } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { UI_COLORS, UI_RADIUS } from "../constants/designTokens";
 
 export default function SharedChip({
   label,
   color = "primary",
   icon,
   dot = false,
+  pulse = false,
+  pill = false,
   sx = {},
   size = "small",
   ...props
@@ -18,50 +20,51 @@ export default function SharedChip({
 
   const colorMap = {
     primary: {
-      bg: isDark ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.1)",
-      text: isDark ? "#60a5fa" : "#2563eb",
-      border: isDark ? "rgba(59, 130, 246, 0.35)" : "rgba(37, 99, 235, 0.25)",
-      glow: "#3b82f6",
+      bg: isDark ? "rgba(10, 143, 220, 0.18)" : "rgba(10, 143, 220, 0.10)",
+      text: isDark ? "#7DB0F2" : "#0070B3",
+      border: isDark ? "rgba(10, 143, 220, 0.45)" : "rgba(10, 143, 220, 0.35)",
+      dot: "#0A8FDC",
     },
     secondary: {
-      bg: isDark ? "rgba(239, 68, 68, 0.16)" : "rgba(220, 38, 38, 0.1)",
-      text: isDark ? "#f87171" : "#dc2626",
-      border: isDark ? "rgba(239, 68, 68, 0.35)" : "rgba(220, 38, 38, 0.25)",
-      glow: "#ef4444",
+      bg: isDark ? "rgba(0, 210, 180, 0.16)" : "rgba(0, 210, 180, 0.12)",
+      text: isDark ? "#2DD4BF" : "#0F766E",
+      border: isDark ? "rgba(0, 210, 180, 0.40)" : "rgba(0, 210, 180, 0.35)",
+      dot: "#00D2B4",
     },
     success: {
-      bg: isDark ? "rgba(16, 185, 129, 0.18)" : "rgba(5, 150, 105, 0.12)",
-      text: isDark ? "#34d399" : "#059669",
-      border: isDark ? "rgba(16, 185, 129, 0.4)" : "rgba(5, 150, 105, 0.3)",
-      glow: "#10b981",
+      bg: isDark ? "rgba(16, 185, 129, 0.16)" : "#ECFDF5",
+      text: isDark ? "#34D399" : "#047857",
+      border: isDark ? "rgba(16, 185, 129, 0.38)" : "rgba(167, 243, 208, 0.8)",
+      dot: "#10B981",
     },
     warning: {
-      bg: isDark ? "rgba(245, 158, 11, 0.16)" : "rgba(217, 119, 6, 0.1)",
-      text: isDark ? "#fbbf24" : "#d97706",
-      border: isDark ? "rgba(245, 158, 11, 0.35)" : "rgba(217, 119, 6, 0.25)",
-      glow: "#f59e0b",
+      bg: isDark ? "rgba(245, 158, 11, 0.16)" : "#FFFBEB",
+      text: isDark ? "#FBBF24" : "#B45309",
+      border: isDark ? "rgba(245, 158, 11, 0.38)" : "rgba(253, 230, 138, 0.9)",
+      dot: "#F59E0B",
     },
     error: {
-      bg: isDark ? "rgba(239, 68, 68, 0.16)" : "rgba(220, 38, 38, 0.1)",
-      text: isDark ? "#f87171" : "#dc2626",
-      border: isDark ? "rgba(239, 68, 68, 0.35)" : "rgba(220, 38, 38, 0.25)",
-      glow: "#ef4444",
+      bg: isDark ? "rgba(239, 68, 68, 0.16)" : "#FEF2F2",
+      text: isDark ? "#F87171" : "#B91C1C",
+      border: isDark ? "rgba(239, 68, 68, 0.38)" : "rgba(254, 202, 202, 0.9)",
+      dot: "#EF4444",
     },
     info: {
-      bg: isDark ? "rgba(59, 130, 246, 0.16)" : "rgba(37, 99, 235, 0.1)",
-      text: isDark ? "#93c5fd" : "#2563eb",
-      border: isDark ? "rgba(59, 130, 246, 0.35)" : "rgba(37, 99, 235, 0.25)",
-      glow: "#60a5fa",
+      bg: isDark ? "rgba(59, 130, 246, 0.16)" : "#EFF6FF",
+      text: isDark ? "#60A5FA" : "#1D4ED8",
+      border: isDark ? "rgba(59, 130, 246, 0.38)" : "#93C5FD",
+      dot: "#3B82F6",
     },
     neutral: {
-      bg: isDark ? "rgba(30, 41, 59, 0.6)" : "rgba(226, 232, 240, 0.8)",
-      text: isDark ? "#94a3b8" : "#475569",
-      border: isDark ? "#1e293b" : "rgba(15, 23, 42, 0.12)",
-      glow: "#64748b",
+      bg: isDark ? UI_COLORS.raised : "#F1F5F9",
+      text: isDark ? UI_COLORS.textSecondary : "#475569",
+      border: isDark ? UI_COLORS.border : "#E2E8F0",
+      dot: isDark ? UI_COLORS.textMuted : "#64748B",
     },
   };
 
-  const currentTheme = colorMap[color] || colorMap.primary;
+  const current = colorMap[color] || colorMap.primary;
+  const usePill = pill || dot;
 
   return (
     <Chip
@@ -71,13 +74,36 @@ export default function SharedChip({
             <Box
               component="span"
               sx={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                bgcolor: currentTheme.text,
-                boxShadow: `0 0 6px ${currentTheme.glow}`,
+                position: "relative",
+                display: "inline-flex",
+                width: 8,
+                height: 8,
+                flexShrink: 0,
               }}
-            />
+            >
+              {pulse && (
+                <Box
+                  component="span"
+                  className="animate-status-ping"
+                  sx={{
+                    position: "absolute",
+                    inset: 0,
+                    borderRadius: "9999px",
+                    bgcolor: current.dot,
+                  }}
+                />
+              )}
+              <Box
+                component="span"
+                sx={{
+                  position: "relative",
+                  width: 8,
+                  height: 8,
+                  borderRadius: "9999px",
+                  bgcolor: current.dot,
+                }}
+              />
+            </Box>
             {label}
           </Box>
         ) : (
@@ -86,27 +112,30 @@ export default function SharedChip({
       }
       icon={icon}
       size={size}
-      sx={{
-        bgcolor: currentTheme.bg,
-        color: currentTheme.text,
-        border: "1px solid",
-        borderColor: currentTheme.border,
-        backdropFilter: "blur(8px)",
-        WebkitBackdropFilter: "blur(8px)",
-        fontWeight: 700,
-        fontSize: size === "small" ? "0.72rem" : "0.8rem",
-        letterSpacing: "0.02em",
-        height: size === "small" ? 22 : 26,
-        borderRadius: "6px",
-        cursor: "default",
-        transition: "all 0.15s ease",
-        "& .MuiChip-icon": {
-          color: "inherit",
-          fontSize: "0.95rem",
-          ml: 0.75,
+      sx={[
+        {
+          bgcolor: current.bg,
+          color: current.text,
+          border: "1px solid",
+          borderColor: current.border,
+          fontWeight: 600,
+          fontSize: size === "small" ? "0.72rem" : "0.78rem",
+          height: size === "small" ? 24 : 28,
+          borderRadius: usePill ? UI_RADIUS.pill : UI_RADIUS.control,
+          fontVariantNumeric: "tabular-nums",
+          cursor: "default",
+          transition: "background-color 150ms ease, border-color 150ms ease",
+          "& .MuiChip-label": {
+            px: size === "small" ? 1 : 1.25,
+          },
+          "& .MuiChip-icon": {
+            color: "inherit",
+            fontSize: "0.9rem",
+            ml: 0.75,
+          },
         },
-        ...sx,
-      }}
+        sx,
+      ]}
       {...props}
     />
   );

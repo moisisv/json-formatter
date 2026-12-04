@@ -1,30 +1,36 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
-  Divider,
-  Stack,
   Grid,
   IconButton,
   Tooltip,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   AccessTime,
   Check,
   ContentCopy,
   Sync,
-  Schedule,
   Language,
   Public,
   Today,
+  Schedule,
 } from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
 import SharedChip from "./SharedChip";
+import SharedPageHeader from "./SharedPageHeader";
+import SharedStatTile from "./SharedStatTile";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  UI_RADIUS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
 function formatRelativeTime(date) {
   const now = new Date();
@@ -43,6 +49,8 @@ function formatRelativeTime(date) {
 }
 
 export default function TimestampConverter() {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [currentTimestamp, setCurrentTimestamp] = useState(0);
   const [input, setInput] = useState("");
   const [convertedDate, setConvertedDate] = useState(null);
@@ -69,9 +77,8 @@ export default function TimestampConverter() {
     const target = customInput !== undefined ? customInput : input;
     if (!target) return;
 
-    let ts = parseInt(target.toString().trim());
+    let ts = parseInt(target.toString().trim(), 10);
     if (isNaN(ts)) {
-      // Try parsing as ISO or date string
       const parsedDate = new Date(target);
       if (!isNaN(parsedDate.getTime())) {
         setConvertedDate(parsedDate);
@@ -80,7 +87,6 @@ export default function TimestampConverter() {
       setConvertedDate("INVALID");
       return;
     }
-    // If timestamp is in seconds (10 digits), convert to ms
     if (ts < 10000000000) {
       ts = ts * 1000;
     }
@@ -104,364 +110,286 @@ export default function TimestampConverter() {
   const seconds = Math.floor(currentTimestamp / 1000);
 
   return (
-    <SharedCard sx={{ p: { xs: 2.5, sm: 4 } }}>
-      {/* Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1} flexWrap="wrap" gap={1}>
-        <Box display="flex" alignItems="center" gap={1.25}>
-          <AccessTime color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            Unix Epoch & Timestamp Converter
-          </Typography>
-        </Box>
-        <SharedChip
-          label="Live Clock"
-          color="success"
-          dot
-          size="small"
-          sx={{ height: 22, fontSize: "0.7rem" }}
-        />
-      </Box>
-
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Convert between Unix epoch timestamps (seconds/milliseconds) and human-readable UTC/local date strings.
-      </Typography>
-
-      {/* Live Glowing Stats Banner */}
-      <Box
-        sx={{
-          p: { xs: 2, sm: 3 },
-          mb: 4,
-          borderRadius: "8px",
-          bgcolor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#080c17"
-              : "rgba(241, 245, 249, 0.8)",
-          backdropFilter: "blur(16px)",
-          border: "1px solid",
-          borderColor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#1e293b"
-              : "rgba(37, 99, 235, 0.2)",
-          boxShadow: (theme) =>
-            theme.palette.mode === "dark"
-              ? `0 4px 20px 0 rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.04)`
-              : `0 8px 24px 0 rgba(31, 38, 135, 0.05), inset 0 1px 0 0 rgba(255, 255, 255, 0.8)`,
-        }}
-      >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={{ xs: 2, sm: 4 }}
-          alignItems={{ xs: "flex-start", sm: "center" }}
-          justifyContent="space-between"
-          flexWrap="wrap"
-          useFlexGap
-        >
-          {/* Milliseconds */}
-          <Box>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              display="block"
-              sx={{ fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
+    <Box>
+      <SharedPageHeader
+        title="Unix Epoch & Timestamp Converter"
+        description="Convert between 10/13-digit Unix epoch timestamps and human-readable ISO-8601, UTC, and local date strings."
+        icon={<AccessTime />}
+        actions={
+          <Box display="flex" alignItems="center" gap={1}>
+            <SharedChip label="Live Clock" color="success" dot pulse size="small" />
+            <SharedButton
+              variant="contained"
+              color="primary"
+              size="toolbar"
+              startIcon={<Sync sx={{ fontSize: 15 }} />}
+              onClick={handleGetCurrentTime}
             >
-              EPOCH MILLISECONDS (13 DIGITS)
-            </Typography>
-            <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-              <Typography
-                variant="h5"
-                fontWeight={800}
-                sx={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  color: "primary.main",
-                  fontSize: { xs: "1.1rem", sm: "1.3rem" },
-                }}
-              >
-                {currentTimestamp || "Loading..."}
-              </Typography>
+              Insert Current Time
+            </SharedButton>
+          </Box>
+        }
+      />
+
+      {/* Live Telemetry Stat Tiles (§7.2 AppStatTile) */}
+      <Grid container spacing={2} sx={{ mb: 2.5 }}>
+        <Grid item xs={12} sm={6}>
+          <SharedStatTile
+            label="Epoch Milliseconds (13 Digits)"
+            icon={<Schedule />}
+            value={currentTimestamp || "—"}
+            valueColor={isDark ? UI_COLORS.interactive : "primary.main"}
+            action={
               <Tooltip title="Copy milliseconds">
                 <IconButton
                   size="small"
                   onClick={() => copyToClipboard(currentTimestamp.toString(), setCopiedMs)}
+                  sx={{ borderRadius: UI_RADIUS.control }}
                 >
-                  {copiedMs ? <Check fontSize="inherit" color="success" /> : <ContentCopy fontSize="inherit" />}
+                  {copiedMs ? (
+                    <Check sx={{ fontSize: 14, color: "success.main" }} />
+                  ) : (
+                    <ContentCopy sx={{ fontSize: 14 }} />
+                  )}
                 </IconButton>
               </Tooltip>
-            </Box>
-          </Box>
+            }
+          />
+        </Grid>
 
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: "#1e293b" }} />
-
-          {/* Seconds */}
-          <Box>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              display="block"
-              sx={{ fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
-            >
-              EPOCH SECONDS (10 DIGITS)
-            </Typography>
-            <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-              <Typography
-                variant="h5"
-                fontWeight={800}
-                sx={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: { xs: "1.1rem", sm: "1.3rem" },
-                  color: "text.primary",
-                }}
-              >
-                {seconds || "Loading..."}
-              </Typography>
+        <Grid item xs={12} sm={6}>
+          <SharedStatTile
+            label="Epoch Seconds (10 Digits)"
+            icon={<AccessTime />}
+            value={seconds || "—"}
+            action={
               <Tooltip title="Copy seconds">
                 <IconButton
                   size="small"
                   onClick={() => copyToClipboard(seconds.toString(), setCopiedSec)}
+                  sx={{ borderRadius: UI_RADIUS.control }}
                 >
-                  {copiedSec ? <Check fontSize="inherit" color="success" /> : <ContentCopy fontSize="inherit" />}
+                  {copiedSec ? (
+                    <Check sx={{ fontSize: 14, color: "success.main" }} />
+                  ) : (
+                    <ContentCopy sx={{ fontSize: 14 }} />
+                  )}
                 </IconButton>
               </Tooltip>
-            </Box>
-          </Box>
-
-          <Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" }, borderColor: "#1e293b" }} />
-
-          {/* Action */}
-          <SharedButton
-            variant="contained"
-            color="primary"
-            startIcon={<Sync />}
-            onClick={handleGetCurrentTime}
-            size="small"
-          >
-            Insert Current Time
-          </SharedButton>
-        </Stack>
-      </Box>
-
-      {/* Converter Form */}
-      <Typography variant="h6" sx={{ fontWeight: 800, mb: 1.5, fontSize: "0.95rem" }}>
-        Convert Timestamp to Date
-      </Typography>
-
-      <Grid container spacing={2} alignItems="center">
-        <Grid item xs={12} sm={8} md={9}>
-          <SharedTextField
-            label="Timestamp or ISO String"
-            placeholder="e.g. 1732467762000 or 1732467762 or 2026-08-19"
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              handleConvert(e.target.value);
-            }}
-            margin="none"
-            sx={{
-              "& .MuiInputBase-input": {
-                fontFamily: "'JetBrains Mono', monospace",
-              },
-            }}
+            }
           />
-        </Grid>
-        <Grid item xs={12} sm={4} md={3}>
-          <SharedButton
-            variant="contained"
-            color="primary"
-            fullWidth
-            onClick={() => handleConvert()}
-            disabled={!input}
-            startIcon={<AccessTime />}
-            sx={{ height: 48 }}
-          >
-            Convert
-          </SharedButton>
         </Grid>
       </Grid>
 
-      {/* Quick Offset Shortcuts */}
-      <Box display="flex" alignItems="center" gap={1} mt={2} flexWrap="wrap">
-        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, mr: 0.5 }}>
-          Quick Offsets:
+      <SharedCard sx={{ p: { xs: 2.5, sm: 3 } }}>
+        <Typography variant="h3" sx={{ fontWeight: 600, mb: 2 }}>
+          Convert Timestamp to Date
         </Typography>
-        <SharedButton variant="outlined" size="small" onClick={() => handleOffset(-24)}>
-          -24 Hours
-        </SharedButton>
-        <SharedButton variant="outlined" size="small" onClick={() => handleOffset(-1)}>
-          -1 Hour
-        </SharedButton>
-        <SharedButton variant="outlined" size="small" onClick={() => handleOffset(1)}>
-          +1 Hour
-        </SharedButton>
-        <SharedButton variant="outlined" size="small" onClick={() => handleOffset(24)}>
-          +24 Hours
-        </SharedButton>
-      </Box>
 
-      {/* Results View */}
-      {convertedDate && (
-        <Box sx={{ mt: 4 }}>
-          {convertedDate === "INVALID" ? (
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: "8px",
-                bgcolor: (theme) => alpha(theme.palette.error.main, 0.1),
-                border: "1px solid",
-                borderColor: "error.main",
+        <Grid container spacing={2} alignItems="center">
+          <Grid item xs={12} sm={8} md={9}>
+            <SharedTextField
+              label="Timestamp or ISO String"
+              placeholder="e.g. 1732467762000 or 1732467762 or 2026-08-19"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                handleConvert(e.target.value);
               }}
-            >
-              <Typography variant="body2" color="error" fontWeight={600}>
-                Invalid timestamp value. Please enter a valid 10/13 digit epoch number or ISO date string.
-              </Typography>
-            </Box>
-          ) : (
-            <Box
+              margin="none"
               sx={{
-                borderRadius: "8px",
-                border: "1px solid",
-                borderColor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "#1e293b"
-                    : "rgba(15, 23, 42, 0.08)",
-                overflow: "hidden",
-                bgcolor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "#080c17"
-                    : "rgba(255, 255, 255, 0.6)",
-                backdropFilter: "blur(16px)",
+                "& .MuiInputBase-input": {
+                  fontFamily: FONT_FAMILIES.mono,
+                },
               }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={4} md={3}>
+            <SharedButton
+              variant="contained"
+              color="primary"
+              fullWidth
+              onClick={() => handleConvert()}
+              disabled={!input}
+              startIcon={<AccessTime sx={{ fontSize: 17 }} />}
+              sx={{ height: 42 }}
             >
-              {/* Header */}
+              Convert
+            </SharedButton>
+          </Grid>
+        </Grid>
+
+        {/* Quick Offset Shortcuts */}
+        <Box display="flex" alignItems="center" gap={1} mt={2} flexWrap="wrap">
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, mr: 0.5 }}>
+            Quick Offsets:
+          </Typography>
+          <SharedButton variant="outlined" color="inherit" size="small" onClick={() => handleOffset(-24)}>
+            -24 Hours
+          </SharedButton>
+          <SharedButton variant="outlined" color="inherit" size="small" onClick={() => handleOffset(-1)}>
+            -1 Hour
+          </SharedButton>
+          <SharedButton variant="outlined" color="inherit" size="small" onClick={() => handleOffset(1)}>
+            +1 Hour
+          </SharedButton>
+          <SharedButton variant="outlined" color="inherit" size="small" onClick={() => handleOffset(24)}>
+            +24 Hours
+          </SharedButton>
+        </Box>
+
+        {/* Results Grouped Detail Panel (§7.7) */}
+        {convertedDate && (
+          <Box sx={{ mt: 3 }}>
+            {convertedDate === "INVALID" ? (
               <Box
                 sx={{
-                  px: 2.5,
-                  py: 1.5,
-                  bgcolor: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? "rgba(59, 130, 246, 0.1)"
-                      : "rgba(37, 99, 235, 0.08)",
-                  borderBottom: "1px solid",
-                  borderColor: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? "#1e293b"
-                      : "rgba(15, 23, 42, 0.08)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  p: 2,
+                  borderRadius: UI_RADIUS.surface,
+                  bgcolor: alpha(theme.palette.error.main, 0.1),
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette.error.main, 0.35),
                 }}
               >
-                <Typography
-                  variant="caption"
-                  sx={{
-                    fontWeight: 800,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: "primary.main",
-                    fontSize: "0.72rem",
-                  }}
-                >
-                  Conversion Results
+                <Typography variant="body2" color="error" fontWeight={500}>
+                  Invalid timestamp value. Please enter a valid 10/13 digit epoch number or ISO date string.
                 </Typography>
-                <SharedChip
-                  label={formatRelativeTime(convertedDate)}
-                  size="small"
-                  color="neutral"
-                />
               </Box>
-
-              {/* Rows */}
-              <Box>
-                {/* ISO 8601 */}
+            ) : (
+              <Box
+                sx={{
+                  borderRadius: UI_RADIUS.surface,
+                  border: "1px solid",
+                  borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.border,
+                  overflow: "hidden",
+                  bgcolor: isDark ? UI_COLORS.input : "#FFFFFF",
+                }}
+              >
+                {/* Header Strip */}
                 <Box
                   sx={{
+                    px: 2,
+                    py: 1.25,
+                    bgcolor: isDark ? UI_COLORS.raised : "#F8FAFC",
+                    borderBottom: "1px solid",
+                    borderColor: "divider",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
-                    px: 2.5,
-                    py: 1.75,
-                    borderBottom: "1px solid",
-                    borderColor: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "#1e293b"
-                        : "rgba(15, 23, 42, 0.06)",
                   }}
                 >
-                  <Box display="flex" alignItems="center" gap={1.25} sx={{ minWidth: 150 }}>
-                    <Public fontSize="small" sx={{ color: "primary.main" }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary" }}>
-                      ISO 8601 (UTC)
-                    </Typography>
-                  </Box>
                   <Typography
-                    variant="body2"
+                    variant="caption"
                     sx={{
-                      flex: 1,
-                      wordBreak: "break-word",
-                      fontFamily: "'JetBrains Mono', monospace",
                       fontWeight: 700,
-                      color: "primary.main",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: "text.secondary",
+                      fontSize: "0.68rem",
                     }}
                   >
-                    {convertedDate.toISOString()}
+                    Conversion Results
                   </Typography>
-                  <Tooltip title="Copy ISO string">
-                    <IconButton
-                      size="small"
-                      onClick={() => copyToClipboard(convertedDate.toISOString(), setCopiedIso)}
+                  <SharedChip label={formatRelativeTime(convertedDate)} size="small" color="neutral" />
+                </Box>
+
+                {/* Rows */}
+                <Box>
+                  {/* ISO 8601 */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      px: 2,
+                      py: 1.5,
+                      borderBottom: "1px solid",
+                      borderColor: "divider",
+                      gap: 1.5,
+                    }}
+                  >
+                    <Box display="flex" alignItems="center" gap={1} sx={{ minWidth: 140 }}>
+                      <Public sx={{ fontSize: 16, color: "primary.main" }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
+                        ISO 8601 (UTC)
+                      </Typography>
+                    </Box>
+                    <Typography
+                      variant="body2"
+                      className="font-mono tabular-nums"
+                      sx={{
+                        flex: 1,
+                        wordBreak: "break-word",
+                        fontWeight: 600,
+                        color: isDark ? UI_COLORS.interactive : "primary.main",
+                      }}
                     >
-                      {copiedIso ? <Check fontSize="inherit" color="success" /> : <ContentCopy fontSize="inherit" />}
-                    </IconButton>
-                  </Tooltip>
-                </Box>
+                      {convertedDate.toISOString()}
+                    </Typography>
+                    <Tooltip title="Copy ISO string">
+                      <IconButton
+                        size="small"
+                        onClick={() => copyToClipboard(convertedDate.toISOString(), setCopiedIso)}
+                        sx={{ borderRadius: UI_RADIUS.control }}
+                      >
+                        {copiedIso ? (
+                          <Check sx={{ fontSize: 15, color: "success.main" }} />
+                        ) : (
+                          <ContentCopy sx={{ fontSize: 15 }} />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
 
-                {/* Local Time */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    px: 2.5,
-                    py: 1.75,
-                    borderBottom: "1px solid",
-                    borderColor: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "#1e293b"
-                        : "rgba(15, 23, 42, 0.06)",
-                  }}
-                >
-                  <Box display="flex" alignItems="center" gap={1.25} sx={{ minWidth: 150 }}>
-                    <Today fontSize="small" sx={{ color: "warning.main" }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary" }}>
-                      Local Format
+                  {/* Local Time */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      px: 2,
+                      py: 1.5,
+                      borderBottom: "1px solid",
+                      borderColor: "divider",
+                      gap: 1.5,
+                    }}
+                  >
+                    <Box display="flex" alignItems="center" gap={1} sx={{ minWidth: 140 }}>
+                      <Today sx={{ fontSize: 16, color: "warning.main" }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
+                        Local Format
+                      </Typography>
+                    </Box>
+                    <Typography variant="body2" className="tabular-nums" sx={{ flex: 1, fontWeight: 500 }}>
+                      {convertedDate.toLocaleString()}
                     </Typography>
                   </Box>
-                  <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-word", fontWeight: 600 }}>
-                    {convertedDate.toLocaleString()}
-                  </Typography>
-                </Box>
 
-                {/* UTC String */}
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    px: 2.5,
-                    py: 1.75,
-                  }}
-                >
-                  <Box display="flex" alignItems="center" gap={1.25} sx={{ minWidth: 150 }}>
-                    <Language fontSize="small" color="info" />
-                    <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
-                      UTC String
+                  {/* UTC String */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      px: 2,
+                      py: 1.5,
+                      gap: 1.5,
+                    }}
+                  >
+                    <Box display="flex" alignItems="center" gap={1} sx={{ minWidth: 140 }}>
+                      <Language sx={{ fontSize: 16, color: "info.main" }} />
+                      <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
+                        UTC String
+                      </Typography>
+                    </Box>
+                    <Typography variant="body2" className="font-mono tabular-nums" sx={{ flex: 1 }}>
+                      {convertedDate.toUTCString()}
                     </Typography>
                   </Box>
-                  <Typography variant="body2" sx={{ flex: 1, wordBreak: "break-word", fontFamily: "'JetBrains Mono', monospace" }}>
-                    {convertedDate.toUTCString()}
-                  </Typography>
                 </Box>
               </Box>
-            </Box>
-          )}
-        </Box>
-      )}
-    </SharedCard>
+            )}
+          </Box>
+        )}
+      </SharedCard>
+    </Box>
   );
 }

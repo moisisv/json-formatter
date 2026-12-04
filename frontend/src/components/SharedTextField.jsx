@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TextField } from "@mui/material";
+import { UI_COLORS, LIGHT_COLORS, UI_RADIUS } from "../constants/designTokens";
 
 export default function SharedTextField({
   fullWidth = true,
@@ -16,27 +17,24 @@ export default function SharedTextField({
       variant={variant}
       margin={margin}
       {...props}
-      sx={{
-        "& .MuiOutlinedInput-root": {
-          borderRadius: "8px",
-          transition: "all 0.2s ease",
-          bgcolor: (theme) =>
-            theme.palette.mode === "dark"
-              ? "#080c17"
-              : "rgba(255, 255, 255, 0.8)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
+      sx={[
+        {
+          "& .MuiOutlinedInput-root": {
+            borderRadius: UI_RADIUS.control,
+            transition: "border-color 150ms ease, box-shadow 150ms ease",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark" ? UI_COLORS.input : LIGHT_COLORS.input,
+          },
+          "& .MuiInputLabel-root": {
+            fontSize: "0.875rem",
+            fontWeight: 500,
+          },
+          "& .MuiOutlinedInput-input": {
+            fontSize: "0.875rem",
+          },
         },
-        "& .MuiInputLabel-root": {
-          fontSize: "0.875rem",
-          fontWeight: 600,
-        },
-        "& .MuiOutlinedInput-input": {
-          fontSize: "0.9375rem",
-          letterSpacing: "0.01em",
-        },
-        ...sx,
-      }}
+        sx,
+      ]}
     />
   );
 }

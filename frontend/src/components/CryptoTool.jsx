@@ -6,9 +6,8 @@ import {
   Typography,
   InputAdornment,
   IconButton,
-  Tooltip,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   Visibility,
   VisibilityOff,
@@ -17,7 +16,6 @@ import {
   Check,
   ContentCopy,
   Shield,
-  AutoAwesome,
   Clear,
   Key,
 } from "@mui/icons-material";
@@ -26,6 +24,13 @@ import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
 import SharedChip from "./SharedChip";
+import SharedPageHeader from "./SharedPageHeader";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  UI_RADIUS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
 const CRYPTO_KEY_STORAGE_KEY = "crypto_secret_key";
 
@@ -33,7 +38,6 @@ const extractCipherText = (rawInput) => {
   if (!rawInput || typeof rawInput !== "string") return "";
   let cipherText = rawInput.trim();
 
-  // Try parsing JSON first
   try {
     const parsed = JSON.parse(cipherText);
 
@@ -70,7 +74,6 @@ const extractCipherText = (rawInput) => {
       return extracted;
     }
   } catch {
-    // If standard JSON.parse fails, try regex for common formats like {data: "..."} or data=...
     const match = cipherText.match(
       /(?:["']?(?:data|Data|ciphertext|cipherText|cipher|encrypted|payload|value)["']?)\s*[:=]\s*["']?([A-Za-z0-9+/=_-]+)["']?/i
     );
@@ -83,6 +86,8 @@ const extractCipherText = (rawInput) => {
 };
 
 export default function CryptoTool() {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [secretKey, setSecretKey] = useState("anosys-default-secret-key-123");
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -118,7 +123,6 @@ export default function CryptoTool() {
   const handleEncrypt = () => {
     try {
       let dataToEncrypt = input;
-      // Try parsing to see if it is valid JSON
       try {
         const parsed = JSON.parse(input);
         dataToEncrypt = JSON.stringify(parsed);
@@ -148,7 +152,6 @@ export default function CryptoTool() {
         return;
       }
 
-      // Try to pretty-format JSON output
       try {
         const parsed = JSON.parse(decryptedString);
         setOutput(JSON.stringify(parsed, null, 2));
@@ -171,213 +174,211 @@ export default function CryptoTool() {
     });
   };
 
+  const isError = output.startsWith("Error:");
+
   return (
-    <SharedCard sx={{ p: { xs: 2.5, sm: 4 } }}>
-      {/* Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1} flexWrap="wrap" gap={1}>
-        <Box display="flex" alignItems="center" gap={1.25}>
-          <Shield color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            AES-256 Cryptography Suite
-          </Typography>
-        </Box>
-        <SharedChip
-          label="AES-CBC / PKCS7"
-          size="small"
-          color="secondary"
-          sx={{ height: 22, fontSize: "0.7rem" }}
-        />
-      </Box>
+    <Box>
+      <SharedPageHeader
+        title="AES-256 Cryptography Suite"
+        description="Encrypt plain text and JSON into AES cipher blocks or decrypt cipher envelopes using a passphrase."
+        icon={<Shield />}
+        actions={<SharedChip label="AES-CBC / PKCS7" size="small" color="secondary" pill />}
+      />
 
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Encrypt plain text and JSON structures into secure AES cipher blocks or decrypt cipher envelopes using a passphrase.
-      </Typography>
-
-      {/* Secret Passphrase Bar */}
-      <Box sx={{ mb: 2.5 }}>
-        <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.5}>
-          <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>
-            SECRET ENCRYPTION KEY / PASSPHRASE
-          </Typography>
-          <SharedButton
-            variant="outlined"
-            size="small"
-            startIcon={<Key />}
-            onClick={handleGenerateKey}
-            sx={{ py: 0.25, fontSize: "0.75rem" }}
-          >
-            Generate Random Key
-          </SharedButton>
-        </Box>
-
-        <SharedTextField
-          type={showPassword ? "text" : "password"}
-          value={secretKey}
-          onChange={handleSecretKeyChange}
-          placeholder="Enter secret passphrase..."
-          margin="none"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <Lock fontSize="small" sx={{ color: "primary.main" }} />
-              </InputAdornment>
-            ),
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" size="small">
-                  {showPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-          sx={{
-            "& .MuiInputBase-input": {
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.875rem",
-            },
-          }}
-        />
-      </Box>
-
-      {/* Input Data */}
-      <Box sx={{ position: "relative", mb: 2 }}>
-        <SharedTextField
-          label="Input Data (Plain Text, JSON, or Base64 Cipher Block)"
-          multiline
-          minRows={5}
-          maxRows={10}
-          placeholder="Enter plain text to encrypt or paste AES ciphertext envelope (e.g. U2FsdGVkX1... or { data: '...' }) to decrypt..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          margin="none"
-          sx={{
-            "& .MuiInputBase-input": {
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.85rem",
-            },
-          }}
-        />
-        {input && (
-          <Box
-            sx={{
-              position: "absolute",
-              top: 24,
-              right: 12,
-              display: "flex",
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
-            <SharedChip label={`${input.length} chars`} size="small" color="primary" />
-            <IconButton size="small" onClick={() => setInput("")}>
-              <Clear fontSize="small" />
-            </IconButton>
-          </Box>
-        )}
-      </Box>
-
-      {/* Action Buttons */}
-      <Box display="flex" justifyContent="flex-end" alignItems="center" gap={1.5} mb={3}>
-        <SharedButton
-          variant="outlined"
-          color="secondary"
-          onClick={handleDecrypt}
-          disabled={!input || !secretKey}
-          startIcon={<LockOpen />}
-          sx={{ px: 3 }}
-        >
-          Decrypt Cipher
-        </SharedButton>
-
-        <SharedButton
-          variant="contained"
-          color="primary"
-          onClick={handleEncrypt}
-          disabled={!input || !secretKey}
-          startIcon={<Lock />}
-          sx={{ px: 3.5 }}
-        >
-          Encrypt Data
-        </SharedButton>
-      </Box>
-
-      {/* Output View */}
-      {output && (
-        <Box
-          sx={{
-            mt: 3,
-            p: 2.5,
-            borderRadius: "8px",
-            border: "1px solid",
-            borderColor: (theme) =>
-              output.startsWith("Error:")
-                ? theme.palette.error.main
-                : theme.palette.mode === "dark"
-                ? "#1e293b"
-                : "rgba(15, 23, 42, 0.08)",
-            bgcolor: (theme) =>
-              output.startsWith("Error:")
-                ? alpha(theme.palette.error.main, 0.08)
-                : theme.palette.mode === "dark"
-                ? "#080c17"
-                : "rgba(255, 255, 255, 0.6)",
-            backdropFilter: "blur(12px)",
-          }}
-        >
-          <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
+      <SharedCard sx={{ p: { xs: 2.5, sm: 3 } }}>
+        {/* Secret Passphrase Bar */}
+        <Box sx={{ mb: 2.5 }}>
+          <Box display="flex" alignItems="center" justifyContent="space-between" mb={0.75}>
             <Typography
               variant="caption"
               sx={{
-                fontWeight: 700,
-                letterSpacing: "0.08em",
+                fontWeight: 600,
+                letterSpacing: "0.06em",
                 textTransform: "uppercase",
-                color: output.startsWith("Error:") ? "error.main" : "text.secondary",
-                fontSize: "0.72rem",
+                color: "text.secondary",
               }}
             >
-              {output.startsWith("Error:") ? "Crypto Error" : "Crypto Result"}
+              Secret Encryption Key / Passphrase
             </Typography>
-
-            {!output.startsWith("Error:") && (
-              <Box display="flex" alignItems="center" gap={1}>
-                {isJsonOutput && (
-                  <SharedChip label="Formatted JSON" size="small" color="primary" />
-                )}
-                <SharedChip label={`${output.length} chars`} size="small" color="success" />
-              </Box>
-            )}
+            <SharedButton
+              variant="outlined"
+              color="inherit"
+              size="small"
+              startIcon={<Key sx={{ fontSize: 15 }} />}
+              onClick={handleGenerateKey}
+            >
+              Generate Random Key
+            </SharedButton>
           </Box>
 
           <SharedTextField
-            value={output}
-            multiline
-            minRows={5}
-            maxRows={12}
-            InputProps={{ readOnly: true }}
+            type={showPassword ? "text" : "password"}
+            value={secretKey}
+            onChange={handleSecretKeyChange}
+            placeholder="Enter secret passphrase..."
             margin="none"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Lock sx={{ fontSize: 17, color: "primary.main" }} />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword(!showPassword)}
+                    edge="end"
+                    size="small"
+                    aria-label={showPassword ? "Hide key" : "Show key"}
+                  >
+                    {showPassword ? <VisibilityOff sx={{ fontSize: 17 }} /> : <Visibility sx={{ fontSize: 17 }} />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
             sx={{
               "& .MuiInputBase-input": {
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.85rem",
-                color: output.startsWith("Error:") ? "error.main" : "text.primary",
+                fontFamily: FONT_FAMILIES.mono,
+                fontSize: "0.875rem",
               },
             }}
           />
+        </Box>
 
-          {!output.startsWith("Error:") && (
-            <Box display="flex" justifyContent="flex-end" mt={2}>
-              <SharedButton
-                variant="outlined"
-                color="inherit"
-                onClick={handleCopy}
-                startIcon={copied ? <Check /> : <ContentCopy />}
-              >
-                {copied ? "Copied to Clipboard!" : "Copy Result"}
-              </SharedButton>
+        {/* Input Data */}
+        <Box sx={{ position: "relative", mb: 2 }}>
+          <SharedTextField
+            label="Input Data (Plain Text, JSON, or Base64 Cipher Block)"
+            multiline
+            minRows={5}
+            maxRows={10}
+            placeholder="Enter plain text to encrypt or paste AES ciphertext envelope (e.g. U2FsdGVkX1... or { data: '...' }) to decrypt..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            margin="none"
+            sx={{
+              "& .MuiInputBase-input": {
+                fontFamily: FONT_FAMILIES.mono,
+                fontSize: "0.84rem",
+              },
+            }}
+          />
+          {input && (
+            <Box
+              sx={{
+                position: "absolute",
+                top: 10,
+                right: 10,
+                display: "flex",
+                alignItems: "center",
+                gap: 0.75,
+              }}
+            >
+              <SharedChip label={`${input.length} chars`} size="small" color="primary" />
+              <IconButton size="small" onClick={() => setInput("")} aria-label="Clear input">
+                <Clear sx={{ fontSize: 16 }} />
+              </IconButton>
             </Box>
           )}
         </Box>
-      )}
-    </SharedCard>
+
+        {/* Action Buttons */}
+        <Box display="flex" justifyContent="flex-end" alignItems="center" gap={1.25}>
+          <SharedButton
+            variant="outlined"
+            color="secondary"
+            onClick={handleDecrypt}
+            disabled={!input || !secretKey}
+            startIcon={<LockOpen sx={{ fontSize: 17 }} />}
+          >
+            Decrypt Cipher
+          </SharedButton>
+
+          <SharedButton
+            variant="contained"
+            color="primary"
+            onClick={handleEncrypt}
+            disabled={!input || !secretKey}
+            startIcon={<Lock sx={{ fontSize: 17 }} />}
+          >
+            Encrypt Data
+          </SharedButton>
+        </Box>
+
+        {/* Output View */}
+        {output && (
+          <Box
+            sx={{
+              mt: 3,
+              p: 2.5,
+              borderRadius: UI_RADIUS.surface,
+              border: "1px solid",
+              borderColor: isError
+                ? "error.main"
+                : isDark
+                ? UI_COLORS.border
+                : LIGHT_COLORS.border,
+              bgcolor: isError
+                ? alpha(theme.palette.error.main, 0.08)
+                : isDark
+                ? UI_COLORS.raised
+                : "#F8FAFC",
+            }}
+          >
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: isError ? "error.main" : "text.secondary",
+                  fontSize: "0.72rem",
+                }}
+              >
+                {isError ? "Crypto Error" : "Crypto Result"}
+              </Typography>
+
+              {!isError && (
+                <Box display="flex" alignItems="center" gap={1}>
+                  {isJsonOutput && <SharedChip label="Formatted JSON" size="small" color="primary" />}
+                  <SharedChip label={`${output.length} chars`} size="small" color="success" />
+                </Box>
+              )}
+            </Box>
+
+            <SharedTextField
+              value={output}
+              multiline
+              minRows={5}
+              maxRows={12}
+              InputProps={{ readOnly: true }}
+              margin="none"
+              sx={{
+                "& .MuiInputBase-input": {
+                  fontFamily: FONT_FAMILIES.mono,
+                  fontSize: "0.84rem",
+                  color: isError ? "error.main" : "text.primary",
+                },
+              }}
+            />
+
+            {!isError && (
+              <Box display="flex" justifyContent="flex-end" mt={2}>
+                <SharedButton
+                  variant="outlined"
+                  color="inherit"
+                  size="small"
+                  onClick={handleCopy}
+                  startIcon={copied ? <Check sx={{ fontSize: 16 }} /> : <ContentCopy sx={{ fontSize: 16 }} />}
+                >
+                  {copied ? "Copied!" : "Copy Result"}
+                </SharedButton>
+              </Box>
+            )}
+          </Box>
+        )}
+      </SharedCard>
+    </Box>
   );
 }

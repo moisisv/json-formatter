@@ -4,12 +4,10 @@ import React, { useState } from "react";
 import {
   Box,
   Typography,
-  Stack,
-  Divider,
+  Grid,
   IconButton,
-  Tooltip,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   Translate,
   Check,
@@ -18,15 +16,27 @@ import {
   Clear,
   Psychology,
   Token,
+  Memory,
 } from "@mui/icons-material";
 import SharedTextField from "./SharedTextField";
 import SharedButton from "./SharedButton";
 import SharedCard from "./SharedCard";
 import SharedChip from "./SharedChip";
+import SharedPageHeader from "./SharedPageHeader";
+import SharedStatTile from "./SharedStatTile";
+import {
+  UI_COLORS,
+  LIGHT_COLORS,
+  UI_RADIUS,
+  FONT_FAMILIES,
+} from "../constants/designTokens";
 
-const SAMPLE_GREEKLISH = "Kalimera se olous! Pos pate simera? Elpizo ola na einai teleia kai i efarmogi na sas voithaei.";
+const SAMPLE_GREEKLISH =
+  "Kalimera se olous! Pos pate simera? Elpizo ola na einai teleia kai i efarmogi na sas voithaei.";
 
 export default function GreeklishConverter() {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -76,260 +86,198 @@ export default function GreeklishConverter() {
     });
   };
 
-  const handleLoadSample = () => {
-    setInput(SAMPLE_GREEKLISH);
-  };
+  const totalTokens = stats?.usage
+    ? stats.usage.total_tokens ??
+      (stats.usage.prompt_tokens || 0) + (stats.usage.completion_tokens || 0)
+    : null;
 
   return (
-    <SharedCard sx={{ p: { xs: 2.5, sm: 4 } }}>
-      {/* Header */}
-      <Box display="flex" alignItems="center" justifyContent="space-between" mb={1} flexWrap="wrap" gap={1}>
-        <Box display="flex" alignItems="center" gap={1.25}>
-          <Translate color="primary" />
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            Greeklish to Greek AI Translator
-          </Typography>
-        </Box>
-        <SharedChip
-          label="AI Neural Engine"
-          color="secondary"
-          size="small"
-          dot
-          sx={{ height: 22, fontSize: "0.7rem" }}
-        />
-      </Box>
+    <Box>
+      <SharedPageHeader
+        title="Greeklish to Greek AI Translator"
+        description="Convert phonetically written Greeklish into grammatically accurate Greek script with proper accents and orthography."
+        icon={<Translate />}
+        actions={<SharedChip label="AI Neural Engine" color="secondary" size="small" dot pulse />}
+      />
 
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Convert phonetically written Greeklish (Latin/English characters) into grammatically accurate Greek script with proper accents (τόνους) and orthography.
-      </Typography>
-
-      {/* Input Box */}
-      <Box sx={{ position: "relative", mb: 2 }}>
-        <SharedTextField
-          label="Greeklish Input Text"
-          multiline
-          minRows={5}
-          maxRows={10}
-          placeholder="Type whatever you want in Greeklish (e.g., 'kalimera, ti kaneis? pos eisai?')..."
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          disabled={loading}
-          margin="none"
-        />
-        <Box
-          sx={{
-            position: "absolute",
-            top: 24,
-            right: 12,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          {input ? (
-            <>
-              <SharedChip label={`${input.length} chars`} size="small" color="primary" />
-              <IconButton size="small" onClick={() => setInput("")} disabled={loading}>
-                <Clear fontSize="small" />
-              </IconButton>
-            </>
-          ) : (
-            <SharedButton
-              variant="outlined"
-              size="small"
-              startIcon={<AutoAwesome />}
-              onClick={handleLoadSample}
-              sx={{ py: 0.25, fontSize: "0.75rem" }}
-            >
-              Sample
-            </SharedButton>
-          )}
-        </Box>
-      </Box>
-
-      {/* Action Button */}
-      <Box display="flex" justifyContent="flex-end" alignItems="center" mb={3}>
-        <SharedButton
-          variant="contained"
-          color="primary"
-          onClick={handleTranslate}
-          disabled={!input.trim()}
-          loading={loading}
-          startIcon={<Translate />}
-          sx={{ px: 3.5 }}
-        >
-          Translate to Greek Script
-        </SharedButton>
-      </Box>
-
-      {/* Error Panel */}
-      {error && (
-        <Box
-          sx={{
-            mb: 3,
-            p: 2,
-            bgcolor: (theme) => alpha(theme.palette.error.main, 0.1),
-            borderRadius: "10px",
-            border: "1px solid",
-            borderColor: "error.main",
-          }}
-        >
-          <Typography variant="body2" color="error" fontWeight={600}>
-            {error}
-          </Typography>
-        </Box>
-      )}
-
-      {/* AI Stats Banner */}
-      {output && stats && (
-        <Box
-          sx={{
-            p: 2.5,
-            mb: 3,
-            borderRadius: "8px",
-            bgcolor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "#080c17"
-                : "rgba(241, 245, 249, 0.8)",
-            backdropFilter: "blur(16px)",
-            border: "1px solid",
-            borderColor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "#1e293b"
-                : "rgba(37, 99, 235, 0.2)",
-          }}
-        >
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={{ xs: 2, sm: 4 }}
-            alignItems={{ xs: "flex-start", sm: "center" }}
-            divider={<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", sm: "block" }, borderColor: "#1e293b" }} />}
-            flexWrap="wrap"
-            useFlexGap
-          >
-            {/* Provider */}
-            <Box>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
-              >
-                AI PROVIDER
-              </Typography>
-              <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-                <Psychology color="primary" fontSize="small" />
-                <Typography variant="h6" sx={{ fontWeight: 800, textTransform: "capitalize", fontSize: "1rem" }}>
-                  {stats.provider ? stats.provider.replace("-", " ") : "OpenRouter"}
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Model */}
-            <Box>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
-              >
-                MODEL
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 700,
-                  fontFamily: "'JetBrains Mono', monospace",
-                  color: "primary.main",
-                  mt: 0.5,
-                }}
-              >
-                {stats.model || "gemma-4-26b-a4b-it"}
-              </Typography>
-            </Box>
-
-            {/* Token Usage */}
-            {stats.usage && (
-              <Box>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: "block", fontWeight: 800, letterSpacing: "0.08em", fontSize: "0.68rem" }}
-                >
-                  TOKENS COMPUTED
-                </Typography>
-                <Box display="flex" alignItems="center" gap={1} mt={0.5}>
-                  <Token sx={{ color: "warning.main" }} fontSize="small" />
-                  <Typography variant="h6" sx={{ fontWeight: 800, fontSize: "1rem" }}>
-                    {stats.usage.total_tokens ?? (stats.usage.prompt_tokens + stats.usage.completion_tokens) ?? 0}
-                  </Typography>
-                </Box>
-              </Box>
-            )}
-          </Stack>
-        </Box>
-      )}
-
-      {/* Output View */}
-      {output && (
-        <Box
-          sx={{
-            p: 2.5,
-            borderRadius: "8px",
-            border: "1px solid",
-            borderColor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "#1e293b"
-                : "rgba(15, 23, 42, 0.08)",
-            bgcolor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "#080c17"
-                : "rgba(255, 255, 255, 0.6)",
-            backdropFilter: "blur(12px)",
-          }}
-        >
-          <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
-            <Typography
-              variant="caption"
-              sx={{
-                fontWeight: 700,
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: "text.secondary",
-                fontSize: "0.72rem",
-              }}
-            >
-              Greek Translation Output
-            </Typography>
-            <SharedChip label={`${output.length} characters`} size="small" color="success" />
-          </Box>
-
+      <SharedCard sx={{ p: { xs: 2.5, sm: 3 } }}>
+        {/* Input Box */}
+        <Box sx={{ position: "relative", mb: 2 }}>
           <SharedTextField
-            value={output}
+            label="Greeklish Input Text"
             multiline
             minRows={5}
-            maxRows={12}
-            InputProps={{ readOnly: true }}
+            maxRows={10}
+            placeholder="Type whatever you want in Greeklish (e.g., 'kalimera, ti kaneis? pos eisai?')..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={loading}
             margin="none"
-            sx={{
-              "& .MuiInputBase-input": {
-                fontSize: "0.95rem",
-                lineHeight: 1.6,
-                fontWeight: 500,
-              },
-            }}
           />
-
-          <Box display="flex" justifyContent="flex-end" mt={2}>
-            <SharedButton
-              variant="outlined"
-              color="inherit"
-              onClick={handleCopy}
-              startIcon={copied ? <Check /> : <ContentCopy />}
-            >
-              {copied ? "Copied to Clipboard!" : "Copy Result"}
-            </SharedButton>
+          <Box
+            sx={{
+              position: "absolute",
+              top: 10,
+              right: 10,
+              display: "flex",
+              alignItems: "center",
+              gap: 0.75,
+            }}
+          >
+            {input ? (
+              <>
+                <SharedChip label={`${input.length} chars`} size="small" color="primary" />
+                <IconButton
+                  size="small"
+                  onClick={() => setInput("")}
+                  disabled={loading}
+                  aria-label="Clear input"
+                >
+                  <Clear sx={{ fontSize: 16 }} />
+                </IconButton>
+              </>
+            ) : (
+              <SharedButton
+                variant="outlined"
+                color="primary"
+                size="small"
+                startIcon={<AutoAwesome sx={{ fontSize: 15 }} />}
+                onClick={() => setInput(SAMPLE_GREEKLISH)}
+              >
+                Sample
+              </SharedButton>
+            )}
           </Box>
         </Box>
-      )}
-    </SharedCard>
+
+        {/* Action Button */}
+        <Box display="flex" justifyContent="flex-end" alignItems="center">
+          <SharedButton
+            variant="contained"
+            color="primary"
+            onClick={handleTranslate}
+            disabled={!input.trim()}
+            loading={loading}
+            startIcon={<Translate sx={{ fontSize: 17 }} />}
+          >
+            Translate to Greek Script
+          </SharedButton>
+        </Box>
+
+        {/* Error Panel */}
+        {error && (
+          <Box
+            sx={{
+              mt: 2.5,
+              p: 2,
+              bgcolor: alpha(theme.palette.error.main, 0.1),
+              borderRadius: UI_RADIUS.surface,
+              border: "1px solid",
+              borderColor: alpha(theme.palette.error.main, 0.35),
+            }}
+          >
+            <Typography variant="body2" color="error" fontWeight={500}>
+              {error}
+            </Typography>
+          </Box>
+        )}
+
+        {/* AI Telemetry Stat Tiles (§7.2 AppStatTile) */}
+        {output && stats && (
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid item xs={12} sm={4}>
+              <SharedStatTile
+                label="AI Provider"
+                icon={<Psychology />}
+                mono={false}
+                value={
+                  <span style={{ textTransform: "capitalize" }}>
+                    {stats.provider ? stats.provider.replace("-", " ") : "OpenRouter"}
+                  </span>
+                }
+              />
+            </Grid>
+            <Grid item xs={12} sm={4}>
+              <SharedStatTile
+                label="Model"
+                icon={<Memory />}
+                value={stats.model || "gemma-4-26b-a4b-it"}
+                valueColor={isDark ? UI_COLORS.interactive : "primary.main"}
+                sx={{ "& div": { fontSize: "0.95rem" } }}
+              />
+            </Grid>
+            {totalTokens !== null && (
+              <Grid item xs={12} sm={4}>
+                <SharedStatTile
+                  label="Tokens Computed"
+                  icon={<Token />}
+                  value={totalTokens}
+                  valueColor="warning.main"
+                />
+              </Grid>
+            )}
+          </Grid>
+        )}
+
+        {/* Output View */}
+        {output && (
+          <Box
+            sx={{
+              mt: 2.5,
+              p: 2.5,
+              borderRadius: UI_RADIUS.surface,
+              border: "1px solid",
+              borderColor: isDark ? UI_COLORS.border : LIGHT_COLORS.border,
+              bgcolor: isDark ? UI_COLORS.raised : "#F8FAFC",
+            }}
+          >
+            <Box display="flex" alignItems="center" justifyContent="space-between" mb={1.5}>
+              <Typography
+                variant="caption"
+                sx={{
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                  fontSize: "0.72rem",
+                }}
+              >
+                Greek Translation Output
+              </Typography>
+              <SharedChip label={`${output.length} chars`} size="small" color="success" />
+            </Box>
+
+            <SharedTextField
+              value={output}
+              multiline
+              minRows={5}
+              maxRows={12}
+              InputProps={{ readOnly: true }}
+              margin="none"
+              sx={{
+                "& .MuiInputBase-input": {
+                  fontSize: "0.95rem",
+                  lineHeight: 1.6,
+                  fontWeight: 500,
+                  fontFamily: FONT_FAMILIES.sans,
+                },
+              }}
+            />
+
+            <Box display="flex" justifyContent="flex-end" mt={2}>
+              <SharedButton
+                variant="outlined"
+                color="inherit"
+                size="small"
+                onClick={handleCopy}
+                startIcon={copied ? <Check sx={{ fontSize: 16 }} /> : <ContentCopy sx={{ fontSize: 16 }} />}
+              >
+                {copied ? "Copied!" : "Copy Result"}
+              </SharedButton>
+            </Box>
+          </Box>
+        )}
+      </SharedCard>
+    </Box>
   );
 }
