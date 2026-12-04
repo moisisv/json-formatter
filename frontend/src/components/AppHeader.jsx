@@ -17,22 +17,7 @@ function BrandMark({ isDark }) {
   const strokeColor = isDark ? "#FFFFFF" : "#111111";
   return (
     <Box display="flex" alignItems="center" gap={1.25} sx={{ userSelect: "none" }}>
-      <svg
-        width="28"
-        height="24"
-        viewBox="-4 -4 132 108"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        {/* Geometric chevron inspired by AnoSys wordmark */}
-        <path
-          d="M10 96L58 6H70L118 96H95L64 34L33 96H10Z"
-          fill={strokeColor}
-        />
-        {/* Signature floating crimson triangle */}
-        <path d="M64 56L80 88H48L64 56Z" fill="#E5192A" />
-      </svg>
+
 
       <Box display="flex" alignItems="baseline" gap={0.75}>
         <Typography
